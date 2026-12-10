@@ -1,0 +1,742 @@
+{
+ "id": "northgate",
+ "name": "Northgate Lung & Sleep Center",
+ "short": "Northgate",
+ "kind": "Specialty clinic",
+ "place": "Northgate, a suburb of a large city",
+ "story": "A respiratory and sleep clinic with a steady research arm. Its COPD trial has stalled since the summer and the sponsor has noticed. A new severe-asthma trial from the same CRO wants an answer before Christmas.",
+ "today": "2026-12-10",
+ "staff": [
+  {
+   "id": "s1",
+   "name": "Dr. Fiona Achterberg",
+   "role": "Investigator",
+   "hours": 40,
+   "research_share": 0.3,
+   "days": [
+    "Mon",
+    "Tue",
+    "Thu"
+   ],
+   "certs": [
+    "GCP",
+    "Consent"
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "Dr. Samuel Osei",
+   "role": "Investigator",
+   "hours": 40,
+   "research_share": 0.2,
+   "days": [
+    "Wed",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Consent"
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "Beth Carrow",
+   "role": "Coordinator",
+   "hours": 37.5,
+   "research_share": 1.0,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Consent",
+    "Phlebotomy",
+    "Spirometry"
+   ]
+  },
+  {
+   "id": "s4",
+   "name": "Jonah Petrakis",
+   "role": "Coordinator",
+   "hours": 37.5,
+   "research_share": 1.0,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Consent",
+    "Spirometry",
+    "IATA shipping"
+   ]
+  },
+  {
+   "id": "s5",
+   "name": "Amira Haddad",
+   "role": "Research nurse",
+   "hours": 37.5,
+   "research_share": 0.6,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed"
+   ],
+   "certs": [
+    "GCP",
+    "Phlebotomy",
+    "ECG",
+    "Spirometry"
+   ]
+  },
+  {
+   "id": "s6",
+   "name": "Claire Dubois",
+   "role": "Regulatory",
+   "hours": 20,
+   "research_share": 1.0,
+   "days": [
+    "Tue",
+    "Thu"
+   ],
+   "certs": [
+    "GCP"
+   ]
+  }
+ ],
+ "trials": [
+  {
+   "id": "t1",
+   "name": "EXHALE-C",
+   "title": "Triple inhaler versus dual in COPD with frequent exacerbations",
+   "sponsor": "Brightwater Respiratory",
+   "phase": "3",
+   "condition": "COPD",
+   "status": "Enrolling",
+   "start": "2026-01-15",
+   "enroll_end": "2027-01-15",
+   "target": 20,
+   "visits_per_month": 1.0,
+   "coord_hours_per_visit": 4.5,
+   "pi_hours_per_visit": 0.5,
+   "treatment_months": 12,
+   "coordinator": "s3",
+   "investigator": "s1",
+   "log": [
+    {
+     "week": "2026-03-09",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-03-16",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 1,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-04-06",
+     "screened": 4,
+     "failed": 2,
+     "enrolled": 2,
+     "agreed": 4,
+     "approached": 9,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1,
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2026-04-27",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-05-04",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-05-11",
+     "screened": 3,
+     "failed": 2,
+     "enrolled": 1,
+     "agreed": 3,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1,
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-05-25",
+     "screened": 4,
+     "failed": 2,
+     "enrolled": 2,
+     "agreed": 4,
+     "approached": 10,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1,
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2026-06-15",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-06-22",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-08-17",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 1
+    },
+    {
+     "week": "2026-08-31",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 1,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-09-21",
+     "screened": 4,
+     "failed": 2,
+     "enrolled": 2,
+     "agreed": 4,
+     "approached": 9,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 1,
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-10-26",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-11-09",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 1,
+     "reasons": {
+      "Labs": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "name": "DREAMWELL",
+   "title": "Hypoglossal nerve device follow-up in sleep apnea",
+   "sponsor": "Somnex Medical",
+   "phase": "Device",
+   "condition": "Sleep apnea",
+   "status": "Follow-up",
+   "start": "2025-04-01",
+   "enroll_end": "2026-06-01",
+   "target": 15,
+   "visits_per_month": 0.5,
+   "coord_hours_per_visit": 2.5,
+   "pi_hours_per_visit": 0.5,
+   "treatment_months": 24,
+   "coordinator": "s4",
+   "investigator": "s2",
+   "log": [
+    {
+     "week": "2025-04-07",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 2,
+     "withdrew": 1,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2025-05-12",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2025-08-04",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-09-01",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2025-09-22",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2025-12-15",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-01-19",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-02-23",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-03-09",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-04-20",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-04-27",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "name": "ZEPHYR-A",
+   "title": "Inhaled anti-TSLP in moderate asthma",
+   "sponsor": "Brightwater Respiratory",
+   "phase": "2",
+   "condition": "Asthma",
+   "status": "Enrolling",
+   "start": "2026-05-01",
+   "enroll_end": "2027-01-30",
+   "target": 12,
+   "visits_per_month": 1.5,
+   "coord_hours_per_visit": 4.0,
+   "pi_hours_per_visit": 0.5,
+   "treatment_months": 6,
+   "coordinator": "s4",
+   "investigator": "s1",
+   "log": [
+    {
+     "week": "2026-05-11",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-05-18",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-06-29",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-07-06",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2026-07-13",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-07-20",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-08-24",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-08-31",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2026-10-19",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2026-11-09",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-11-16",
+     "screened": 4,
+     "failed": 2,
+     "enrolled": 2,
+     "agreed": 4,
+     "approached": 8,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1,
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-11-30",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 1,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-12-07",
+     "screened": 3,
+     "failed": 2,
+     "enrolled": 1,
+     "agreed": 3,
+     "approached": 7,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "name": "IPF-STEP",
+   "title": "Antifibrotic add-on in idiopathic pulmonary fibrosis",
+   "sponsor": "Halcyon Therapeutics",
+   "phase": "2",
+   "condition": "Pulmonary fibrosis",
+   "status": "Enrolling",
+   "start": "2026-09-01",
+   "enroll_end": "2027-09-01",
+   "target": 6,
+   "visits_per_month": 1.0,
+   "coord_hours_per_visit": 5.0,
+   "pi_hours_per_visit": 1.0,
+   "treatment_months": 12,
+   "coordinator": "s3",
+   "investigator": "s2",
+   "log": [
+    {
+     "week": "2026-09-28",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-12-07",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "requests": [
+  {
+   "id": "r1",
+   "name": "SUMMIT-SA",
+   "title": "Every-8-week biologic versus placebo in severe eosinophilic asthma",
+   "sponsor": "Arlo Biotherapeutics",
+   "cro": "Kestrel Clinical",
+   "phase": "3",
+   "condition": "Asthma",
+   "ask": 10,
+   "months": 12,
+   "start": "2027-02-15",
+   "due": "2026-12-23",
+   "visits_per_month": 1.0,
+   "coord_hours_per_visit": 4.5,
+   "pi_hours_per_visit": 0.75,
+   "startup_hours": 80,
+   "criteria": [
+    {
+     "text": "Age 18 to 70",
+     "kind": "age",
+     "rate": 0.85
+    },
+    {
+     "text": "Severe asthma on high-dose inhaled corticosteroid plus a second controller for 12 months",
+     "kind": "diagnosis",
+     "rate": 0.12
+    },
+    {
+     "text": "Two or more exacerbations needing systemic steroids in the past year",
+     "kind": "history",
+     "rate": 0.45
+    },
+    {
+     "text": "Blood eosinophils 300 cells per microlitre or more at screening",
+     "kind": "biomarker",
+     "rate": 0.4
+    },
+    {
+     "text": "No biologic for asthma in the past 4 months",
+     "kind": "medication",
+     "rate": 0.75
+    },
+    {
+     "text": "Never smoker or ex-smoker with under 10 pack-years",
+     "kind": "history",
+     "rate": 0.8
+    },
+    {
+     "text": "No other significant lung disease",
+     "kind": "comorbidity",
+     "rate": 0.9
+    }
+   ],
+   "needs": {
+    "certs": [
+     "GCP",
+     "Consent",
+     "Spirometry",
+     "Phlebotomy"
+    ],
+    "facilities": [
+     "Spirometry lab",
+     "-80 \u00b0C freezer",
+     "Investigational pharmacy"
+    ]
+   }
+  }
+ ],
+ "population": {
+  "Asthma": 2600,
+  "COPD": 1650,
+  "Sleep apnea": 2400,
+  "Pulmonary fibrosis": 140,
+  "Bronchiectasis": 210
+ },
+ "facilities": {
+  "Exam rooms": 3,
+  "Infusion chairs": 2,
+  "-80 \u00b0C freezer": 1,
+  "Centrifuge": 1,
+  "Investigational pharmacy": 0,
+  "CT/MRI access": 1,
+  "Overnight beds": 0,
+  "Spirometry lab": 1,
+  "Sleep lab": 1
+ },
+ "setup_done": true
+}

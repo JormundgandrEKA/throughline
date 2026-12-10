@@ -1,0 +1,2 @@
+# Running from source needs only Python 3.10+. For the app window (instead of a browser tab):
+pywebview>=5

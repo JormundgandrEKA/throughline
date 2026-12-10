@@ -1,0 +1,20 @@
+# Throughline: code, docs and fictional scenarios only. No builds, environments, or anyone's own site data.
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# builds and packages
+build/dist/
+build/work/
+*.exe
+*.zip
+
+# your own sites and edits (workspace/ beside the program)
+workspace/
+
+# local settings and secrets
+.claude/settings.local.json
+*.local.json
+.env

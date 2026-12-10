@@ -1,0 +1,4 @@
+# To build Throughline.exe with build/build.ps1
+-r requirements.txt
+pyinstaller>=6
+pytest>=8

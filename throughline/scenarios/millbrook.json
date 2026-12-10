@@ -1,0 +1,445 @@
+{
+ "id": "millbrook",
+ "name": "Millbrook Family Medicine Research",
+ "short": "Millbrook",
+ "kind": "Community practice",
+ "place": "Millbrook, a market town of 40,000",
+ "story": "A family practice that runs a few industry trials on the side. Its patients suit metabolic trials well; its staff is one full-time coordinator, one part-time and a GP who gives research a morning a week. Its regular sponsor is asking for 25 patients in a big obesity trial.",
+ "today": "2026-12-10",
+ "staff": [
+  {
+   "id": "s1",
+   "name": "Dr. Alan Whitcombe",
+   "role": "Investigator",
+   "hours": 40,
+   "research_share": 0.15,
+   "days": [
+    "Wed"
+   ],
+   "certs": [
+    "GCP",
+    "Consent"
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "Rosa Delgado",
+   "role": "Coordinator",
+   "hours": 37.5,
+   "research_share": 1.0,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Consent",
+    "Phlebotomy"
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "Kevin Marsh",
+   "role": "Coordinator",
+   "hours": 20,
+   "research_share": 1.0,
+   "days": [
+    "Mon",
+    "Tue",
+    "Thu"
+   ],
+   "certs": [
+    "GCP",
+    "Consent"
+   ]
+  },
+  {
+   "id": "s4",
+   "name": "Ingrid Solberg",
+   "role": "Research nurse",
+   "hours": 37.5,
+   "research_share": 0.3,
+   "days": [
+    "Mon",
+    "Wed",
+    "Fri"
+   ],
+   "certs": [
+    "Phlebotomy",
+    "ECG"
+   ]
+  }
+ ],
+ "trials": [
+  {
+   "id": "t1",
+   "name": "GLYDE-3",
+   "title": "Once-weekly basal insulin in type 2 diabetes",
+   "sponsor": "Nordlake Pharma",
+   "phase": "3",
+   "condition": "Type 2 diabetes",
+   "status": "Enrolling",
+   "start": "2026-03-01",
+   "enroll_end": "2026-12-30",
+   "target": 12,
+   "visits_per_month": 1.0,
+   "coord_hours_per_visit": 3.5,
+   "pi_hours_per_visit": 0.5,
+   "treatment_months": 12,
+   "coordinator": "s2",
+   "investigator": "s1",
+   "log": [
+    {
+     "week": "2026-02-23",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-03-23",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 1,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-05-04",
+     "screened": 3,
+     "failed": 1,
+     "enrolled": 2,
+     "agreed": 3,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-06-01",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-06-15",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-07-13",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-09-28",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-10-19",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2026-10-26",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Medicine": 1
+     }
+    },
+    {
+     "week": "2026-11-02",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-11-09",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-11-23",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "name": "CALM-BP",
+   "title": "Triple single-pill combination in uncontrolled hypertension",
+   "sponsor": "Asterion Health",
+   "phase": "3",
+   "condition": "Hypertension",
+   "status": "Enrolling",
+   "start": "2026-07-01",
+   "enroll_end": "2027-03-01",
+   "target": 10,
+   "visits_per_month": 1.5,
+   "coord_hours_per_visit": 3.0,
+   "pi_hours_per_visit": 0.4,
+   "treatment_months": 6,
+   "coordinator": "s3",
+   "investigator": "s1",
+   "log": [
+    {
+     "week": "2026-07-06",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-07-27",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-08-24",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-09-07",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 1,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-09-28",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-10-19",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-10-26",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-11-09",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-11-23",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 1,
+     "withdrew": 0
+    }
+   ]
+  }
+ ],
+ "requests": [
+  {
+   "id": "r1",
+   "name": "SLENDER-4",
+   "title": "Weekly dual incretin agonist for weight management in adults with obesity and prediabetes",
+   "sponsor": "Nordlake Pharma",
+   "cro": "",
+   "phase": "3",
+   "condition": "Obesity",
+   "ask": 25,
+   "months": 9,
+   "start": "2027-02-01",
+   "due": "2027-01-08",
+   "visits_per_month": 1.5,
+   "coord_hours_per_visit": 3.0,
+   "pi_hours_per_visit": 0.5,
+   "startup_hours": 60,
+   "criteria": [
+    {
+     "text": "Age 18 to 75",
+     "kind": "age",
+     "rate": 0.9
+    },
+    {
+     "text": "BMI 30 or more, or 27 or more with a weight-related condition",
+     "kind": "diagnosis",
+     "rate": 0.85
+    },
+    {
+     "text": "HbA1c 5.7% to 6.4% (prediabetes)",
+     "kind": "labs",
+     "rate": 0.35
+    },
+    {
+     "text": "No diabetes diagnosis and no glucose-lowering medicine",
+     "kind": "medication",
+     "rate": 0.8
+    },
+    {
+     "text": "No GLP-1 receptor agonist in the past 3 months",
+     "kind": "medication",
+     "rate": 0.8
+    },
+    {
+     "text": "No history of pancreatitis or medullary thyroid cancer",
+     "kind": "comorbidity",
+     "rate": 0.97
+    },
+    {
+     "text": "Stable body weight (within 5 kg) for 3 months",
+     "kind": "history",
+     "rate": 0.75
+    }
+   ],
+   "needs": {
+    "certs": [
+     "GCP",
+     "Consent",
+     "Phlebotomy",
+     "IATA shipping"
+    ],
+    "facilities": [
+     "Centrifuge",
+     "-80 \u00b0C freezer"
+    ]
+   }
+  }
+ ],
+ "population": {
+  "Type 2 diabetes": 1450,
+  "Hypertension": 3900,
+  "Obesity": 5200,
+  "COPD": 610,
+  "Asthma": 1300
+ },
+ "facilities": {
+  "Exam rooms": 2,
+  "Infusion chairs": 0,
+  "-80 \u00b0C freezer": 0,
+  "Centrifuge": 1,
+  "Investigational pharmacy": 0,
+  "CT/MRI access": 0,
+  "Overnight beds": 0,
+  "Spirometry lab": 0,
+  "Sleep lab": 0
+ },
+ "setup_done": true
+}

@@ -1,0 +1,1222 @@
+{
+ "id": "harbourview",
+ "name": "Harbourview Cancer Research Unit",
+ "short": "Harbourview",
+ "kind": "Academic oncology unit",
+ "place": "Harbourview, a coastal city of 600,000",
+ "story": "A busy oncology research unit inside a teaching hospital. Three coordinators, who also cover clinic work, carry six trials; the investigators are clinicians first. A CRO wants an answer on a strict lung-cancer immunotherapy trial by the 19th.",
+ "today": "2026-12-10",
+ "staff": [
+  {
+   "id": "s1",
+   "name": "Priya Raman",
+   "role": "Investigator",
+   "hours": 40,
+   "research_share": 0.3,
+   "days": [
+    "Mon",
+    "Wed",
+    "Thu"
+   ],
+   "certs": [
+    "GCP",
+    "Consent"
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "Tomasz Weller",
+   "role": "Investigator",
+   "hours": 40,
+   "research_share": 0.25,
+   "days": [
+    "Tue",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Consent"
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "Grace Okafor",
+   "role": "Coordinator",
+   "hours": 37.5,
+   "research_share": 0.7,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Consent",
+    "Phlebotomy",
+    "IATA shipping"
+   ]
+  },
+  {
+   "id": "s4",
+   "name": "Luis Navarro",
+   "role": "Coordinator",
+   "hours": 37.5,
+   "research_share": 0.75,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Consent",
+    "Phlebotomy"
+   ]
+  },
+  {
+   "id": "s5",
+   "name": "Hannah Lind",
+   "role": "Coordinator",
+   "hours": 30,
+   "research_share": 0.6,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu"
+   ],
+   "certs": [
+    "GCP",
+    "Consent"
+   ]
+  },
+  {
+   "id": "s6",
+   "name": "Mei Tanaka",
+   "role": "Research nurse",
+   "hours": 37.5,
+   "research_share": 0.8,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "certs": [
+    "GCP",
+    "Phlebotomy",
+    "Chemo infusion",
+    "ECG"
+   ]
+  },
+  {
+   "id": "s7",
+   "name": "Owen Brady",
+   "role": "Regulatory",
+   "hours": 37.5,
+   "research_share": 1.0,
+   "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri"
+   ],
+   "certs": [
+    "GCP"
+   ]
+  }
+ ],
+ "trials": [
+  {
+   "id": "t1",
+   "name": "BRIGHT-7",
+   "title": "Adjuvant CDK4/6 inhibitor in HR+ early breast cancer",
+   "sponsor": "Halden Oncology",
+   "phase": "3",
+   "condition": "Breast cancer",
+   "status": "Enrolling",
+   "start": "2025-09-01",
+   "enroll_end": "2027-03-02",
+   "target": 14,
+   "visits_per_month": 1.0,
+   "coord_hours_per_visit": 6.0,
+   "pi_hours_per_visit": 1.0,
+   "treatment_months": 24,
+   "coordinator": "s3",
+   "investigator": "s1",
+   "log": [
+    {
+     "week": "2025-09-22",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2025-10-06",
+     "screened": 3,
+     "failed": 1,
+     "enrolled": 2,
+     "agreed": 3,
+     "approached": 8,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2025-10-13",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 1
+    },
+    {
+     "week": "2025-11-03",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2025-11-10",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2025-11-24",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2025-12-01",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2025-12-22",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-02-09",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-03-09",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-03-16",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2026-03-30",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-04-13",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-04-27",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-05-04",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-05-11",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2026-05-25",
+     "screened": 4,
+     "failed": 2,
+     "enrolled": 2,
+     "agreed": 4,
+     "approached": 13,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1,
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-06-01",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-08-24",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-09-14",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2026-10-26",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-11-02",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-11-09",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-11-16",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-11-23",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "name": "LUMEN-2",
+   "title": "Second-line ADC in metastatic NSCLC",
+   "sponsor": "Corvane Bio",
+   "phase": "2",
+   "condition": "Lung cancer",
+   "status": "Enrolling",
+   "start": "2026-02-01",
+   "enroll_end": "2027-02-01",
+   "target": 8,
+   "visits_per_month": 2.0,
+   "coord_hours_per_visit": 7.0,
+   "pi_hours_per_visit": 1.5,
+   "treatment_months": 10,
+   "coordinator": "s4",
+   "investigator": "s2",
+   "log": [
+    {
+     "week": "2026-03-30",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2026-04-13",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2026-06-22",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-10-12",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2026-10-26",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "name": "ARC-CRC",
+   "title": "Maintenance therapy after first-line colorectal chemotherapy",
+   "sponsor": "Pelham Therapeutics",
+   "phase": "3",
+   "condition": "Colorectal cancer",
+   "status": "Enrolling",
+   "start": "2025-05-01",
+   "enroll_end": "2026-12-30",
+   "target": 10,
+   "visits_per_month": 1.0,
+   "coord_hours_per_visit": 5.0,
+   "pi_hours_per_visit": 0.75,
+   "treatment_months": 18,
+   "coordinator": "s5",
+   "investigator": "s1",
+   "log": [
+    {
+     "week": "2025-05-05",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2025-05-26",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Other": 1
+     }
+    },
+    {
+     "week": "2025-07-14",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-08-04",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2025-08-11",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2025-10-20",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-06-29",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-08-17",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "name": "PRISM-H",
+   "title": "Bispecific in relapsed myeloma",
+   "sponsor": "Corvane Bio",
+   "phase": "1b",
+   "condition": "Multiple myeloma",
+   "status": "Enrolling",
+   "start": "2026-06-15",
+   "enroll_end": "2027-04-15",
+   "target": 6,
+   "visits_per_month": 4.0,
+   "coord_hours_per_visit": 6.0,
+   "pi_hours_per_visit": 2.0,
+   "treatment_months": 8,
+   "coordinator": "s4",
+   "investigator": "s2",
+   "log": [
+    {
+     "week": "2026-06-22",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 7,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2026-07-27",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-09-21",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2026-09-28",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2026-11-09",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "t5",
+   "name": "OAK-OBS",
+   "title": "Registry of long-term survivors",
+   "sponsor": "Harbourview (own)",
+   "phase": "Obs.",
+   "condition": "Breast cancer",
+   "status": "Follow-up",
+   "start": "2024-03-01",
+   "enroll_end": "2026-03-01",
+   "target": 40,
+   "visits_per_month": 0.25,
+   "coord_hours_per_visit": 2.0,
+   "pi_hours_per_visit": 0.1,
+   "treatment_months": 36,
+   "coordinator": "s5",
+   "investigator": "s1",
+   "log": [
+    {
+     "week": "2024-03-11",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-03-25",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-05-06",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-05-20",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-06-03",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2024-06-10",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-06-24",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-07-01",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2024-08-05",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 7,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2024-08-26",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2024-09-16",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-09-30",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-10-07",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-10-21",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2024-11-11",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2024-11-18",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2024-11-25",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 1
+    },
+    {
+     "week": "2024-12-09",
+     "screened": 3,
+     "failed": 1,
+     "enrolled": 2,
+     "agreed": 3,
+     "approached": 9,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2025-01-20",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-02-03",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 5,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2025-03-10",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2025-03-17",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-04-07",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0,
+     "reasons": {
+      "Function": 1
+     }
+    },
+    {
+     "week": "2025-04-14",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-06-09",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-06-30",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 6,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2025-07-14",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-07-28",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-08-11",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-08-18",
+     "screened": 3,
+     "failed": 2,
+     "enrolled": 1,
+     "agreed": 3,
+     "approached": 8,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1,
+      "Other illness": 1
+     }
+    },
+    {
+     "week": "2025-10-06",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 4,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-10-13",
+     "screened": 2,
+     "failed": 1,
+     "enrolled": 1,
+     "agreed": 2,
+     "approached": 7,
+     "withdrew": 0,
+     "reasons": {
+      "Labs": 1
+     }
+    },
+    {
+     "week": "2025-11-24",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2025-12-22",
+     "screened": 1,
+     "failed": 1,
+     "enrolled": 0,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0,
+     "reasons": {
+      "Biomarker": 1
+     }
+    },
+    {
+     "week": "2025-12-29",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 2,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-01-12",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    },
+    {
+     "week": "2026-01-19",
+     "screened": 1,
+     "failed": 0,
+     "enrolled": 1,
+     "agreed": 1,
+     "approached": 3,
+     "withdrew": 0
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "name": "TIDE-P",
+   "title": "Neoadjuvant immunotherapy in resectable pancreatic cancer",
+   "sponsor": "Meridian Pharma",
+   "phase": "2",
+   "condition": "Pancreatic cancer",
+   "status": "Start-up",
+   "start": "2027-01-15",
+   "enroll_end": "2028-01-15",
+   "target": 5,
+   "visits_per_month": 3.0,
+   "coord_hours_per_visit": 6.0,
+   "pi_hours_per_visit": 1.5,
+   "treatment_months": 6,
+   "coordinator": "s3",
+   "investigator": "s2",
+   "log": []
+  }
+ ],
+ "requests": [
+  {
+   "id": "r1",
+   "name": "NORTHSTAR-L",
+   "title": "First-line PD-1 plus novel TIGIT antibody vs PD-1 alone in PD-L1-high metastatic NSCLC",
+   "sponsor": "Ostrava Biologics",
+   "cro": "Kestrel Clinical",
+   "phase": "3",
+   "condition": "Lung cancer",
+   "ask": 12,
+   "months": 14,
+   "start": "2027-03-01",
+   "due": "2026-12-19",
+   "visits_per_month": 2.0,
+   "coord_hours_per_visit": 7.0,
+   "pi_hours_per_visit": 1.5,
+   "startup_hours": 120,
+   "criteria": [
+    {
+     "text": "Age 18 or older",
+     "kind": "age",
+     "rate": 0.99
+    },
+    {
+     "text": "Histologically confirmed stage IV non-small cell lung cancer, no prior systemic therapy for metastatic disease",
+     "kind": "diagnosis",
+     "rate": 0.22
+    },
+    {
+     "text": "PD-L1 tumour proportion score 50% or more (central lab)",
+     "kind": "biomarker",
+     "rate": 0.3
+    },
+    {
+     "text": "No EGFR, ALK or ROS1 alterations",
+     "kind": "biomarker",
+     "rate": 0.8
+    },
+    {
+     "text": "ECOG performance status 0 or 1",
+     "kind": "function",
+     "rate": 0.7
+    },
+    {
+     "text": "Adequate organ function: ANC, platelets, creatinine clearance, liver tests within limits",
+     "kind": "labs",
+     "rate": 0.85
+    },
+    {
+     "text": "No active autoimmune disease needing systemic treatment in the past 2 years",
+     "kind": "comorbidity",
+     "rate": 0.9
+    },
+    {
+     "text": "No untreated or symptomatic brain metastases",
+     "kind": "comorbidity",
+     "rate": 0.8
+    },
+    {
+     "text": "No chronic systemic corticosteroids above 10 mg prednisone a day",
+     "kind": "medication",
+     "rate": 0.9
+    }
+   ],
+   "needs": {
+    "certs": [
+     "GCP",
+     "Consent",
+     "Chemo infusion",
+     "IATA shipping"
+    ],
+    "facilities": [
+     "Infusion chairs",
+     "-80 \u00b0C freezer",
+     "CT/MRI access",
+     "Investigational pharmacy"
+    ]
+   }
+  }
+ ],
+ "population": {
+  "Breast cancer": 1400,
+  "Lung cancer": 900,
+  "Colorectal cancer": 650,
+  "Multiple myeloma": 180,
+  "Pancreatic cancer": 210,
+  "Prostate cancer": 1000
+ },
+ "facilities": {
+  "Exam rooms": 4,
+  "Infusion chairs": 6,
+  "-80 \u00b0C freezer": 1,
+  "Centrifuge": 1,
+  "Investigational pharmacy": 1,
+  "CT/MRI access": 1,
+  "Overnight beds": 0,
+  "Spirometry lab": 0,
+  "Sleep lab": 0
+ },
+ "setup_done": true
+}
