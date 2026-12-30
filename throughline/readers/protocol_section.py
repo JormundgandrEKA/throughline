@@ -3,8 +3,7 @@
 `find(text)` returns {"text", "start", "end", "how"} for the span from an inclusion heading through the end of the exclusion criteria, or
 None when no such pair is found. Headings in a table of contents (dot leaders or a page number at the end) are skipped. The end is the next
 heading of the same numbered level as the inclusion heading, else the next short line naming a section that usually follows (withdrawal,
-lifestyle, study treatment, ...), else a length cap. Scored on the local Jules protocol corpus against the registry's criteria text
-(shared/tools/d_section_20261209.py).
+lifestyle, study treatment, ...), else a length cap.
 """
 import re
 

@@ -1140,47 +1140,107 @@
     {
      "text": "Age 18 or older",
      "kind": "age",
-     "rate": 0.99
+     "rate": 0.99,
+     "checks": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18.0,
+       "unit": "years",
+       "applies": "requires"
+      }
+     ],
+     "flags": [],
+     "limits": [
+      "Age ≥ 18"
+     ],
+     "vague": false
     },
     {
      "text": "Histologically confirmed stage IV non-small cell lung cancer, no prior systemic therapy for metastatic disease",
      "kind": "diagnosis",
-     "rate": 0.22
+     "rate": 0.22,
+     "checks": [],
+     "flags": [
+      "other_malignancy"
+     ],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "PD-L1 tumour proportion score 50% or more (central lab)",
      "kind": "biomarker",
-     "rate": 0.3
+     "rate": 0.3,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No EGFR, ALK or ROS1 alterations",
      "kind": "biomarker",
-     "rate": 0.8
+     "rate": 0.8,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "ECOG performance status 0 or 1",
      "kind": "function",
-     "rate": 0.7
+     "rate": 0.7,
+     "checks": [
+      {
+       "field": "ecog",
+       "op": "<=",
+       "value": 1.0,
+       "unit": "",
+       "applies": "requires"
+      }
+     ],
+     "flags": [],
+     "limits": [
+      "ECOG ≤ 1"
+     ],
+     "vague": false
     },
     {
      "text": "Adequate organ function: ANC, platelets, creatinine clearance, liver tests within limits",
      "kind": "labs",
-     "rate": 0.85
+     "rate": 0.85,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No active autoimmune disease needing systemic treatment in the past 2 years",
      "kind": "comorbidity",
-     "rate": 0.9
+     "rate": 0.9,
+     "checks": [],
+     "flags": [
+      "autoimmune"
+     ],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No untreated or symptomatic brain metastases",
      "kind": "comorbidity",
-     "rate": 0.8
+     "rate": 0.8,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No chronic systemic corticosteroids above 10 mg prednisone a day",
      "kind": "medication",
-     "rate": 0.9
+     "rate": 0.9,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     }
    ],
    "needs": {
@@ -1192,7 +1252,7 @@
     ],
     "facilities": [
      "Infusion chairs",
-     "-80 \u00b0C freezer",
+     "-80 °C freezer",
      "CT/MRI access",
      "Investigational pharmacy"
     ]
@@ -1210,7 +1270,7 @@
  "facilities": {
   "Exam rooms": 4,
   "Infusion chairs": 6,
-  "-80 \u00b0C freezer": 1,
+  "-80 °C freezer": 1,
   "Centrifuge": 1,
   "Investigational pharmacy": 1,
   "CT/MRI access": 1,

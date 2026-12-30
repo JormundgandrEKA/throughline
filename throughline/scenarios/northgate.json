@@ -672,37 +672,89 @@
     {
      "text": "Age 18 to 70",
      "kind": "age",
-     "rate": 0.85
+     "rate": 0.85,
+     "checks": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18.0,
+       "unit": "years",
+       "applies": "requires"
+      },
+      {
+       "field": "age",
+       "op": "<=",
+       "value": 70.0,
+       "unit": "years",
+       "applies": "requires"
+      }
+     ],
+     "flags": [],
+     "limits": [
+      "Age ≥ 18",
+      "Age ≤ 70"
+     ],
+     "vague": false
     },
     {
      "text": "Severe asthma on high-dose inhaled corticosteroid plus a second controller for 12 months",
      "kind": "diagnosis",
-     "rate": 0.12
+     "rate": 0.12,
+     "checks": [],
+     "flags": [
+      "asthma"
+     ],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "Two or more exacerbations needing systemic steroids in the past year",
      "kind": "history",
-     "rate": 0.45
+     "rate": 0.45,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "Blood eosinophils 300 cells per microlitre or more at screening",
      "kind": "biomarker",
-     "rate": 0.4
+     "rate": 0.4,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No biologic for asthma in the past 4 months",
      "kind": "medication",
-     "rate": 0.75
+     "rate": 0.75,
+     "checks": [],
+     "flags": [
+      "asthma"
+     ],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "Never smoker or ex-smoker with under 10 pack-years",
      "kind": "history",
-     "rate": 0.8
+     "rate": 0.8,
+     "checks": [],
+     "flags": [
+      "current_smoker"
+     ],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No other significant lung disease",
      "kind": "comorbidity",
-     "rate": 0.9
+     "rate": 0.9,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     }
    ],
    "needs": {
@@ -714,7 +766,7 @@
     ],
     "facilities": [
      "Spirometry lab",
-     "-80 \u00b0C freezer",
+     "-80 °C freezer",
      "Investigational pharmacy"
     ]
    }
@@ -730,7 +782,7 @@
  "facilities": {
   "Exam rooms": 3,
   "Infusion chairs": 2,
-  "-80 \u00b0C freezer": 1,
+  "-80 °C freezer": 1,
   "Centrifuge": 1,
   "Investigational pharmacy": 0,
   "CT/MRI access": 1,

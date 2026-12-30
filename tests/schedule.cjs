@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),Lab=require('../throughline/static/sim');
+const staff=['Coordinator','Investigator'].map((role,id)=>({role,id,name:role,hours:5,research_share:1,certs:['Consent','Phlebotomy']}));
+const book=Lab.calendar(staff,{'Exam rooms':1},new Set());
+const tasks=['Routine','ECG'].map(procedure=>({name:procedure,procedure,minutes:30}));
+assert.ok(book(0,tasks).reason);
+tasks[1].procedure='Phlebotomy';
+const visit=book(0,tasks);
+assert.equal(visit.at,0);
+assert.equal(visit.parts[1].at,1);
+assert.ok(book(0,tasks).reason);
+assert.equal(book(5,tasks).reason,'Weekend');
+const spec={early:2,late:3,day:14,tasks};
+assert.deepEqual(Lab.bounds(spec,14,13),{nominal:14,earliest:13,latest:17});
+const plan={protocol:{visits:[spec]}};
+assert.equal(Lab.visit(plan,0),spec);
+console.log('Multi-procedure rollback, order, dependency, time window and shared template passed.');

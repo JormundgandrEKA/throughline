@@ -34,7 +34,7 @@ def unwrap(text):
     """Undo the hard wrap of the legacy layout, so one criterion or one paragraph is one line again.
     A line joins the line before when it has no list marker, is not a heading, the line before is not a heading or a lead-in
     ending in ':', and it is indented deeper than the item it continues or the line before is 70+ characters at the same indent.
-    U2b (amended 30 Nov on the U4 look, before any gold): a line ending in ':' is still continued when it is 70+ characters long and
+    A line ending in ':' is still continued when it is 70+ characters long and
     the next line is indented deeper and starts in lower case (a wrap that fell just after a colon)."""
     lines = str(text or "").replace("\r", "").split("\n")
     if not _legacy(lines):
@@ -64,7 +64,7 @@ def unwrap(text):
 
 def _walk(text, registry=True):
     """Every line of the eligibility text, unwrapped, as a block: {"kind": heading|lead|subhead|item|para|skip, "section", "depth",
-    "marker", "text"}. split() keeps the criteria; blocks() keeps everything, for showing the text as it reads (section 24, C2)."""
+    "marker", "text"}. split() keeps the criteria; blocks() keeps everything, for showing the text as it reads."""
     if not text:
         return []
     t = text.replace("~", "\n") if registry else text
@@ -132,7 +132,7 @@ def _walk(text, registry=True):
 
 def split(text, registry=True):
     """-> [(section, depth, criterion)] in order. Registry text uses '~' for a line break in AACT exports; legacy wrapped text is
-    unwrapped first (section 24). Sub-headings come back with depth -1."""
+    unwrapped first. Sub-headings come back with depth -1."""
     return [(b["section"], b["depth"], b["text"]) for b in _walk(text, registry) if b["kind"] in ("item", "para", "subhead")]
 
 
@@ -402,10 +402,42 @@ def measurements(text):
         win = re.split(r"[;]|\band\b(?=\s*(?:[a-z]+\s+){0,3}(?:count|level|value))", win)[0]
         c = _threshold(win)
         if c:
+            two = _second(win, c)
             for n in pending + [name]:
-                out.append({**c, "field": n})
+                out.append({**c, "field": n, **({"unit": two["unit"]} if two and not c["unit"] else {})})
+                if two:
+                    out.append({**two, "field": n})
         pending = []
     return out
+
+
+_SECOND = re.compile(r"^[^<>≤≥;:()]{0,24}?\b(?:and/or|or|and|but)\b\s*(?:is\s+|are\s+|a\s+)?" + OP_RX.pattern, re.I)
+
+
+def _second(win, c):
+    """The other side of a two-sided limit named once: "BMI < 18 or > 35 kg/m2", "HbA1c >= 7% and <= 10%". Only the
+    opposite side, joined straight on, in the same unit or none ("< 10 g/dL or > 3 transfusions" has no second limit)."""
+    m = OP_RX.search(win)
+    if not m or c["op"] not in ("<", "<=", ">", ">="):
+        return None
+    s = _SECOND.match(win[m.end():])
+    if not s:
+        return None
+    op = op_of(s.group(1))
+    if op not in ("<", "<=", ">", ">=") or op[0] == c["op"][0]:
+        return None
+    try:
+        v = _f(s.group(2))
+    except ValueError:
+        return None
+    rest = win[m.end() + s.end():]
+    u = _unit(rest)
+    if (u and c["unit"] and u != c["unit"]) or re.match(r"\s*(?:consecutive\s+)?(?:days?|weeks?|months?|years?|hours?|times|episodes?)\b", rest, re.I) \
+            or (u and not c["unit"] and not re.search(r"[/%\d]|uln|mmhg|bpm|kg|beats", u, re.I)):
+        return None
+    if not u and re.match(r"\s*(?!(?:with|within|when|from|before|prior|after|during|confirmed|despite|while|unless|based|using|measured|despite|over|respectively|that|than|will|were|where|this|male|female|beats|percent|units?)\b)[a-z]{4,}", rest, re.I):
+        return None                                         # a count of something else
+    return {"op": op, "value": v, "unit": u or c["unit"]}
 
 
 def _threshold(win):
@@ -636,7 +668,7 @@ def _left(cat, text, words):
 
 def _qualified(cats, text):
     """In an allergy criterion the allergen adds no medication kind and 'history of' no condition;
-    in a pregnancy or contraception criterion the words that describe it add no consent, disease-feature or procedure kind."""
+    in a pregnancy or contraception criterion the words that describe it add no consent, disease-feature or procedure kind."""
     drop = set()
     if "allergy" in cats:
         if "condition" in cats and not _left("condition", text, r"\bhistory of\b"):

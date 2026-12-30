@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs'), path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,'../throughline/static',n+'.js'),'utf8');
+const S={site:structuredClone(require('../throughline/scenarios/harbourview.json'))};
+const ctx=vm.createContext({S,structuredClone,SFR:()=>.25,GUIDE:{startupWeeks:13},r1:n=>n});
+for(const n of ['model','operations','sim','planner','amend','transition'])vm.runInContext(read(n),ctx);
+const t=S.site.trials[1],original=ctx.baseline21(t);
+const c={original,protocol:structuredClone(original),planTarget:2,date:'2026-12-31',team:[t.coordinator],minutes:60,consent:60,low:null};
+const snapshot=JSON.stringify(t);
+const a=ctx.test21(t,c),baseline=ctx.test21(t,null,2);
+assert.equal(a.training,1);
+assert.equal(a.hours-baseline.hours,a.training+a.consent);
+assert.equal(a.consent,a.actions.filter(x=>x.task==='Transition').length*2);
+assert.equal(JSON.stringify(t),snapshot);
+const off=ctx.test21(t,{...c,minutes:0,consent:0,team:[]});
+assert.equal(off.hours,baseline.hours);
+const missing=ctx.test21(t,{...c,team:['absent']});
+assert.equal(missing.actions.find(x=>x.task==='Retraining').missing,1);
+const conflict=ctx.test21(t,{...c,date:a.actions.find(x=>x.task==='Transition').due});
+const blocked=conflict.visits.find(x=>x.reconsent&&!x.date);
+assert(blocked);
+assert(conflict.visits.some(x=>x.id===blocked.id&&x.reason==='Re-consent outstanding'));
+const report=ctx.report21(t,{...c,low:10,high:20,currency:'USD',basis:'fictional'});
+assert(report.flat().some(x=>x.includes('USD '+(a.training+a.consent)*10+' to '+(a.training+a.consent)*20)));
+assert.equal(JSON.stringify(t),snapshot);
+console.log('Transition demand, missing staff, consent blocking, rate arithmetic and unchanged source passed.');
+

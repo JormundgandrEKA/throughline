@@ -376,37 +376,110 @@
     {
      "text": "Age 18 to 75",
      "kind": "age",
-     "rate": 0.9
+     "rate": 0.9,
+     "checks": [
+      {
+       "field": "age",
+       "op": ">=",
+       "value": 18.0,
+       "unit": "years",
+       "applies": "requires"
+      },
+      {
+       "field": "age",
+       "op": "<=",
+       "value": 75.0,
+       "unit": "years",
+       "applies": "requires"
+      }
+     ],
+     "flags": [],
+     "limits": [
+      "Age ≥ 18",
+      "Age ≤ 75"
+     ],
+     "vague": false
     },
     {
      "text": "BMI 30 or more, or 27 or more with a weight-related condition",
      "kind": "diagnosis",
-     "rate": 0.85
+     "rate": 0.85,
+     "checks": [
+      {
+       "field": "bmi",
+       "op": ">=",
+       "value": 30.0,
+       "unit": "kg/m2",
+       "applies": "requires"
+      }
+     ],
+     "flags": [],
+     "limits": [
+      "BMI ≥ 30 kg/m2"
+     ],
+     "vague": false
     },
     {
      "text": "HbA1c 5.7% to 6.4% (prediabetes)",
      "kind": "labs",
-     "rate": 0.35
+     "rate": 0.35,
+     "checks": [
+      {
+       "field": "hba1c",
+       "op": "between",
+       "value": 5.7,
+       "value2": 6.4,
+       "unit": "%",
+       "applies": "requires"
+      }
+     ],
+     "flags": [
+      "diabetes"
+     ],
+     "limits": [
+      "Hba1c 5.7–6.4 %"
+     ],
+     "vague": false
     },
     {
      "text": "No diabetes diagnosis and no glucose-lowering medicine",
      "kind": "medication",
-     "rate": 0.8
+     "rate": 0.8,
+     "checks": [],
+     "flags": [
+      "diabetes"
+     ],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No GLP-1 receptor agonist in the past 3 months",
      "kind": "medication",
-     "rate": 0.8
+     "rate": 0.8,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "No history of pancreatitis or medullary thyroid cancer",
      "kind": "comorbidity",
-     "rate": 0.97
+     "rate": 0.97,
+     "checks": [],
+     "flags": [
+      "other_malignancy"
+     ],
+     "limits": [],
+     "vague": false
     },
     {
      "text": "Stable body weight (within 5 kg) for 3 months",
      "kind": "history",
-     "rate": 0.75
+     "rate": 0.75,
+     "checks": [],
+     "flags": [],
+     "limits": [],
+     "vague": false
     }
    ],
    "needs": {
@@ -418,7 +491,7 @@
     ],
     "facilities": [
      "Centrifuge",
-     "-80 \u00b0C freezer"
+     "-80 °C freezer"
     ]
    }
   }
@@ -433,7 +506,7 @@
  "facilities": {
   "Exam rooms": 2,
   "Infusion chairs": 0,
-  "-80 \u00b0C freezer": 0,
+  "-80 °C freezer": 0,
   "Centrifuge": 1,
   "Investigational pharmacy": 0,
   "CT/MRI access": 0,

@@ -29,42 +29,36 @@ def _meta(s, **extra):
     return {k: s.get(k) for k in ("id", "name", "short", "kind", "place", "story")} | extra
 
 
+from . import store
+from .readers import schedule, impact
+
+def database():
+    return store.connect(WORKSPACE, SCENARIOS)
+
 def scenarios():
-    """The built-in sites, then the sites made on this computer (set up by hand or generated)."""
-    out = []
-    for f in sorted(SCENARIOS.glob("*.json")):
-        out.append(_meta(json.loads(f.read_text(encoding="utf-8")), edited=(WORKSPACE / f.name).exists(), own=False))
-    for f in sorted(WORKSPACE.glob("own-*.json")) if WORKSPACE.exists() else []:
-        out.append(_meta(json.loads(f.read_text(encoding="utf-8")), edited=True, own=True))
-    return out
+    with database() as db:
+        saved={i:json.loads(p) for i,p in db.execute('SELECT id,profile FROM sites ORDER BY id')}
+        out=[]
+        for f in sorted(SCENARIOS.glob('*.json')):
+            out.append(_meta(saved.get(f.stem) or json.loads(f.read_text(encoding='utf8')),edited=f.stem in saved,own=False))
+        return out+[_meta(s,edited=True,own=True) for i,s in saved.items() if i.startswith('own-')]
 
-
-def _sid(sid, new=False):
-    if not re.fullmatch(r"[a-z0-9-]{1,60}", sid or ""):
+def seed(sid):
+    if not re.fullmatch('[a-z0-9-]{1,60}',sid) or not (SCENARIOS/(sid+'.json')).is_file():
         raise KeyError(sid)
-    if (SCENARIOS / f"{sid}.json").is_file() or (sid.startswith("own-") and (new or (WORKSPACE / f"{sid}.json").is_file())):
-        return f"{sid}.json"
-    raise KeyError(sid)
-
+    return json.loads((SCENARIOS/(sid+'.json')).read_text(encoding='utf8'))
 
 def load(sid):
-    name = _sid(sid)
-    f = WORKSPACE / name
-    if not f.exists():
-        WORKSPACE.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(SCENARIOS / name, f)
-    return json.loads(f.read_text(encoding="utf-8"))
+    with database() as db:
+        try:
+            return store.read(db,sid)
+        except KeyError:
+            store.put(db,sid,seed(sid),True)
+            return store.read(db,sid)
 
-
-def save(sid, data, new=False):
-    name = _sid(sid, new)
-    WORKSPACE.mkdir(parents=True, exist_ok=True)
-    data["id"] = sid
-    tmp = WORKSPACE / (name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
-    tmp.replace(WORKSPACE / name)
-    return {"saved": True, "id": sid}
-
+def save(sid,data,new=False):
+    with database() as db:
+        return store.put(db,sid,data,new)
 
 def create(data):
     """A new site of the user's own (blank or generated); its id is made here."""
@@ -74,12 +68,17 @@ def create(data):
 
 
 def reset(sid):
-    name = _sid(sid)
-    if sid.startswith("own-"):                    # a site of one's own has no starting state: reset removes it
-        (WORKSPACE / name).unlink(missing_ok=True)
-        return {"removed": True}
-    (WORKSPACE / name).unlink(missing_ok=True)
-    return load(sid)
+    with database() as db:
+        prev=store.read(db,sid)
+        db.execute('DELETE FROM sites WHERE id=?',(sid,))
+        if sid.startswith('own-'):
+            return {'removed':True}
+        store.put(db,sid,seed(sid),True)
+        fresh=store.read(db,sid)
+        fresh['_revision']=prev['_revision']+1
+        db.execute("UPDATE sites SET revision=?, profile=json_set(profile,'$._revision',?) WHERE id=?", 
+                   (fresh['_revision'],fresh['_revision'],sid))
+        return fresh
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -119,9 +118,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "forbidden"})
         p = self.path.split("?")[0]
         n = int(self.headers.get("Content-Length") or 0)
+        if p=="/api/schedule" and n>12000000:
+            return self._send(413, {"error":"Table larger than 12 MB"})
         try:
             body = json.loads(self.rfile.read(n) or b"{}")
+            if p == "/api/amend":
+                return self._send(200,impact.compare(body))
+            if p == "/api/schedule":
+                return self._send(200,schedule.read(body))
             with LOCK:
+                if p == "/api/backup":
+                    name='backup-'+secrets.token_hex(5)+'.sqlite3'
+                    store.backup(WORKSPACE,SCENARIOS,WORKSPACE/name)
+                    return self._send(200, {'file':str(WORKSPACE/name)})
                 if p == "/api/read":                      # read a pasted or dropped request; nothing is kept
                     return self._send(200, reader.read(body.get("text", "")))
                 if p == "/api/sites/new":

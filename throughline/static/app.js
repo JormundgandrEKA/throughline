@@ -39,10 +39,28 @@ const api = async (path, body) => {
   return r.json();
 };
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2200); }
-let saveTimer = null;
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => api('/api/site/' + S.site.id, S.site).catch(e => toast('Not saved: ' + e.message)), 300); }
+let pending = Promise.resolve(), dirty = 0, failed = false;
+function save() {
+  const site = S.site, snapshot = structuredClone(site);
+  dirty++;
+  $('sync').textContent = 'Saving…';
+  pending = pending.then(async () => {
+    snapshot._revision = site._revision;
+    const result = await api('/api/site/' + site.id, snapshot);
+    site._revision = result.revision;
+    failed = false;
+  }).catch(e => {
+    failed = true;
+    alert('Changes not saved. ' + e.message);
+  }).finally(() => {
+    dirty--;
+    $('sync').textContent = failed ? 'Unsaved' : dirty ? 'Saving…' : 'Saved locally';
+  });
+  return pending;
+}
+window.addEventListener('beforeunload', e => { if (dirty || failed) { e.preventDefault(); e.returnValue = true; } });
 const D = s => new Date(s + 'T00:00:00');
-const iso = d => d.toISOString().slice(0, 10);
+const iso = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
 const fmt = d => (typeof d === 'string' ? D(d) : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const fmtShort = d => (typeof d === 'string' ? D(d) : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -75,11 +93,11 @@ function loadOf(o, patients, screenedWk, status) {      // hours a week by staff
   add(o.coordinator, visitH * (nurse ? 1 - GUIDE.nurseShare : 1) + (GUIDE.adminHours[status] ?? GUIDE.adminHours.Enrolling) + screenedWk * GUIDE.screeningHours);
   if (nurse) add(nurse.id, visitH * GUIDE.nurseShare);
   if (status !== 'Closed') add(o.investigator, visitsWk * o.pi_hours_per_visit + GUIDE.piAdminHours);
-  if ((status === 'Start-up' || status === 'New') && reg) add(reg.id, (o.startup_hours || 80) / GUIDE.startupWeeks);
+  if ((status === 'Start-up' || status === 'New') && reg) add(reg.id, (o.startup_hours ?? 80) / GUIDE.startupWeeks);
   return out;
 }
 const trialLoad = t => loadOf(t, activePatients(t), t.status === 'Enrolling' ? recent(t, 'screened') : 0, t.status);
-function requestLoad(r, patients) { return loadOf(r, patients, patients / Math.max(1, r.months * GUIDE.weeksPerMonth) / (1 - SFR()), 'New'); }
+function requestLoad(r, patients) { return loadOf(r, patients, patients / Math.max(1, r.months * GUIDE.weeksPerMonth) / Math.max(0.01, 1 - SFR()), 'New'); }
 let LOADMEMO = new Map();                         // the week planner's load, worked out once per render
 function siteLoad() {                             // research hours a week per person, from the stop 4 planner (one measure everywhere)
   const key = typeof LEVER_KEY === 'undefined' ? '' : LEVER_KEY;
@@ -111,36 +129,44 @@ function enrollment(t) {
 }
 function guessKind(text) { for (const [k, re] of GUIDE.kindWords) if (re.test(text)) return k; return 'other'; }
 const rateOf = c => rateInfo(c).rate;
-const AG = () => S.site && S.site.own && S.site.own.agree != null ? S.site.own.agree : GUIDE.agree;          // the site's own rates once it chooses to use them
-const SFR = () => S.site && S.site.own && S.site.own.screenFail != null ? S.site.own.screenFail : GUIDE.screenFail;
+const AG = () => S.site && S.site.own && S.site.own.agree != null ? Math.max(0,Math.min(1,S.site.own.agree)) : GUIDE.agree;          // the site's own rates once it chooses to use them
+const SFR = () => S.site && S.site.own && S.site.own.screenFail != null ? Math.max(0,Math.min(1,S.site.own.screenFail)) : GUIDE.screenFail;
 const binBand = (p, n) => { const se = Math.sqrt(p * (1 - p) / Math.max(1, n)); return [Math.max(0.01, p - 1.96 * se), Math.min(0.99, p + 1.96 * se)]; };
 const agreeBand = () => S.site.own && S.site.own.agree != null ? binBand(S.site.own.agree, S.site.own.agreeN) : [0.35, 0.55];
 const passBand = () => S.site.own && S.site.own.screenFail != null ? binBand(1 - S.site.own.screenFail, S.site.own.sfN) : [0.6, 0.8];
 let PLANMEMO = new WeakMap();                     // planner limits, worked out once per render
-function planLimit(r, upTo) {                     // the most patients whose weekly tasks the stop 4 planner can fit, with nothing new left over
-  if (typeof weekPlan !== 'function' || !S.site.staff.length) return Infinity;
-  const U = Math.max(1, Math.min(40, Math.ceil(upTo)));
-  const key = [LEVER_KEY, r.coordinator, r.investigator, r.months, U, r.visits_per_month, r.coord_hours_per_visit, r.pi_hours_per_visit, JSON.stringify(r.needs || {})].join('|');
-  let m = PLANMEMO.get(r); if (!m) PLANMEMO.set(r, m = new Map());
-  if (m.has(key)) return m.get(key);
-  const fits = n => !weekPlan({ r, n }).unplaced.some(t => t.src.isNew && S.site.staff.some(p => can(p, t.kind)));   // training nobody holds is a gap, counted there
-  let out;
-  if (fits(U)) out = Infinity; else if (!fits(1)) out = 0; else { let lo = 1, hi = U; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (fits(mid)) lo = mid; else hi = mid; } out = lo; }
-  m.set(key, out); return out;
+function planLimit(r, upTo) {
+  // Changing cohort size moves appointment dates. Only claim sizes actually tested.
+  const max=Math.max(1,Math.min(500,Math.floor(upTo)));
+  const key=[LEVER_KEY,max,r.ask,r.months,r.start,r.coordinator,r.investigator].join('|');
+  let cache=PLANMEMO.get(r);if(!cache)PLANMEMO.set(r,cache=new Map());
+  if(cache.has(key))return cache.get(key);
+  const tries=[...new Set([max,Math.min(max,r.ask),Math.ceil(max*.75),Math.ceil(max*.5),Math.ceil(max*.25),1])].sort((a,b)=>b-a);
+  const answer=tries.find(n=>{
+    const plan=datedRun(r,n,r.calendar||{});
+    return plan&&!plan.truncated&&!plan.missed&&!plan.officeMissed;
+  })||0;
+  cache.set(key,answer);
+  return answer;
 }
 function feasibility(r) {
   const year = S.site.population[r.condition] || 0, pop = Math.round(year * r.months / 12);
   const pl = poolFor(r); if (pl) poolStats(r, pl);
-  let w2lo = 0, w2hi = 0;                        // uncertainty: log half-widths combined in quadrature
-  const unc = (rate, lo, hi) => { w2lo += Math.log(rate / Math.max(lo, rate * 0.2)) ** 2; w2hi += Math.log(Math.max(hi, rate) / rate) ** 2; };
-  const steps = [{ short: 'Seen', label: `People with ${r.condition.toLowerCase()} the site sees in the ${r.months}-month window (${year.toLocaleString()} a year)`, n: pop, kind: 'base' }];
-  let n = pop;
-  r.criteria.forEach((c, i) => { if (c.off) return; const ri = rateInfo(c); n *= ri.rate; if (ri.rate > 0) unc(ri.rate, ri.lo, ri.hi); steps.push({ short: GUIDE.kindLabels[c.kind] || c.kind, label: c.text, n, kind: 'crit', rate: ri.rate, src: ri.src, srcLabel: ri.label, i }); });
-  const onPaper = n;
   const rivals = S.site.trials.filter(t => t.status === 'Enrolling' && t.condition === r.condition);
-  if (rivals.length) { n /= 1 + GUIDE.competingShare * rivals.length; unc(1, 1 / (1 + GUIDE.competingShare * rivals.length), 1 + GUIDE.competingShare * rivals.length * 0.5); steps.push({ short: 'Not taken', label: `Not already taken by ${rivals.map(t => t.name).join(', ')}, which recruit the same people here`, n, kind: 'step' }); }
+  const range=recruitment(r,pl,pop,GUIDE.competingShare*rivals.length,AG(),1-SFR());
+  const steps = [{ short: 'Seen', label: `People with ${r.condition.toLowerCase()} the site sees in the ${r.months}-month window (${year.toLocaleString()} a year)`, n: pop, kind: 'base' }];
+  let n=pop, j=0;
+  r.criteria.forEach((c,i)=>{
+    if(c.off)return;
+    const reading=range.steps[j++],ri=rateInfo(c);
+    n=pop*(reading.lo+reading.hi)/2;
+    steps.push({short:GUIDE.kindLabels[c.kind]||c.kind,label:c.text,n,kind:'crit',rate:ri.rate,src:ri.src,srcLabel:reading.source,i});
+  });
+  if(!j)n=pop/2;
+  const onPaper = n;
+  if (rivals.length) { n /= 1 + GUIDE.competingShare * rivals.length; steps.push({ short: 'Not taken', label: `Not already taken by ${rivals.map(t => t.name).join(', ')}, which recruit the same people here`, n, kind: 'step' }); }
   n *= AG(); steps.push({ short: 'Say yes', label: `Agree to take part (about ${pct(AG())} of those asked)`, n, kind: 'step' });
-  unc(AG(), ...agreeBand()); unc(1 - SFR(), ...passBand());
+
   n *= 1 - SFR(); steps.push({ short: 'Pass checks', label: `Pass the screening tests (about ${pct(1 - SFR())})`, n, kind: 'end' });
   const byPatients = n;
   const base = Object.fromEntries(siteLoad().map(x => [x.p.id, x]));
@@ -152,12 +178,12 @@ function feasibility(r) {
   const both = c && pi ? shared(c, pi) : SETUP.days.slice(0, 5), dayShare = c ? both.length / Math.max(1, daysOf(c).length) : 1;
   const visitPer = r.visits_per_month / GUIDE.weeksPerMonth * r.coord_hours_per_visit * (staffBy('Research nurse').length ? 1 - GUIDE.nurseShare : 1);
   const byDays = dayShare >= 1 ? Infinity : visitPer > 0 ? Math.max(0, room(r.coordinator) * dayShare / visitPer) : Infinity;   // visits only on days both are in
-  const byStaff = Math.min(byCoord, byPI, byDays), byPlan = planLimit(r, Math.max(byPatients, r.ask));
+  const byStaff = Math.min(byCoord, byPI, byDays), byPlan = planLimit(r, Math.max(1,Math.floor(byPatients)));
   const teamWide = byPlan !== Infinity || S.site.staff.length > 0;   // the planner spreads work over the whole team; the lead people's own room is shown, not binding
   const realistic = Math.max(0, Math.floor(Math.min(byPatients, teamWide ? byPlan : byStaff)));
   const limit = [['patients', byPatients], ...(teamWide ? [['planner', byPlan]] : [['schedule', byDays], ['coordinator', byCoord], ['investigator', byPI]])].reduce((b, x) => x[1] < b[1] ? x : b)[0];
   const all = gapsOf(r), gaps = all.filter(g => g.kind !== 'thin'), thin = all.filter(g => g.kind === 'thin');
-  return { pop, year, steps, onPaper, byPatients, byCoord, byPI, byDays, both, byStaff, byPlan, realistic, limit, rivals, gaps, thin, low: Math.floor(byPatients * Math.exp(-Math.sqrt(w2lo))), high: Math.ceil(byPatients * Math.exp(Math.sqrt(w2hi))) };
+  return { pop, year, steps, onPaper, byPatients, byCoord, byPI, byDays, both, byStaff, byPlan, realistic, limit, rivals, gaps, thin, range, low:range.low, high:range.high };
 }
 function verdictOf(r, f) {
   if (f.realistic >= r.ask) return f.gaps.length ? { state: 'warn', v: `Go once ${f.gaps.length === 1 ? 'the gap is' : 'the gaps are'} closed`, promise: r.ask } : { state: 'good', v: `Go: promise ${r.ask}`, promise: r.ask };
@@ -173,6 +199,7 @@ function currentRequest() {
   const r = rs.find(x => x.id === S.request) || rs.find(x => !x.decision) || rs[0];
   if (!r) return null;
   S.request = r.id;
+  if (r.decision) return r;
   r.coordinator = r.coordinator || bestStaff('Coordinator');
   if (!r.investigator) {
     const c = S.site.staff.find(p => p.id === r.coordinator), rows = siteLoad().filter(x => x.p.role === 'Investigator');
@@ -188,39 +215,19 @@ const STOPS = [
   ['Site Summary', siteStop], ['Requests', requestStop], ['Recruitment Pool', patientsStop],
   ['Work & Scheduling', peopleStop], ['Enrollment Analysis', promiseStop], ['Logging & Follow-Up', trackStop]];
 function road() {
-  const W = Math.max(700, $('road').clientWidth), H = 104, n = STOPS.length;
-  const xs = STOPS.map((_, i) => 80 + i * (W - 160) / (n - 1)), ys = xs.map((_, i) => i % 2 ? 40 : 62);
-  let d = `M 0 ${ys[0]} L ${xs[0]} ${ys[0]}`;
-  for (let i = 1; i < n; i++) { const mx = (xs[i - 1] + xs[i]) / 2; d += ` C ${mx} ${ys[i - 1]}, ${mx} ${ys[i]}, ${xs[i]} ${ys[i]}`; }
-  d += ` L ${W} ${ys[n - 1]}`;
-  const g = svg('svg', { viewBox: `0 0 ${W} ${H}` },
-    svg('defs', {}, svg('clipPath', { id: 'done' }, svg('rect', { x: 0, y: 0, width: S.stop < 0 ? 30 : xs[S.stop], height: H }))),
-    svg('path', { d, fill: 'none', stroke: '#2d343b', 'stroke-width': 18, 'stroke-linecap': 'round', opacity: .9 }),
-    svg('path', { d, fill: 'none', stroke: '#f3f0e8', 'stroke-width': 1.6, 'stroke-dasharray': '10 12', opacity: .8 }),
-    svg('path', { d, fill: 'none', stroke: '#c9572c', 'stroke-width': 4, 'clip-path': 'url(#done)', 'stroke-linecap': 'round' }));
-  STOPS.forEach(([label], i) => {
-    const on = i === S.stop, below = i % 2 === 0;
-    g.append(svg('g', { class: 'stop' + (on ? ' on' : ''), onclick: () => go(i) },
-      svg('circle', { class: 'halo', cx: xs[i], cy: ys[i], r: 22, fill: '#c9572c', opacity: on ? .2 : 0 }),
-      svg('circle', { cx: xs[i], cy: ys[i], r: on ? 14 : 11, fill: i <= S.stop ? '#c9572c' : '#0e6e68', stroke: '#fff', 'stroke-width': 3 }),
-      svg('text', { class: 'num', x: xs[i], y: ys[i] + 4, 'text-anchor': 'middle' }, i + 1),
-      svg('text', { x: xs[i], y: below ? ys[i] + 34 : ys[i] - 24, 'text-anchor': 'middle' }, label)));
-  });
-  const on = S.stop < 0;
-  g.append(svg('g', { class: 'stop' + (on ? ' on' : ''), onclick: () => go(-1) },
-    svg('rect', { x: 22, y: ys[0] - 30, width: 3, height: 30, fill: '#1b2631' }), svg('path', { d: `M25 ${ys[0] - 30} h18 l-5 6 l5 6 h-18 z`, fill: on ? '#c9572c' : '#0e6e68' }),
-    svg('text', { x: 22, y: ys[0] - 36, 'text-anchor': 'start' }, 'Set up')));
-  $('road').replaceChildren(g);
+  const nav = [[6,'Today'],[1,'Requests'],[10,'Protocol'],[7,'Feasibility'],[5,'Studies'],[8,'Forecast'],[11,'Calendar'],[12,'Procedures'],[13,'Amend'],[14,'Implement'],[15,'Capacity'],[9,'Simulation lab'],[3,'Weekly sketch'],[0,'Site summary'],[-1,'Set up']];
+  $('road').replaceChildren(...nav.map(([i,label]) => h('button',{class:S.stop===i?'active':'',onclick:()=>go(i)},label)),
+    h('span',{class:'spacer'}),h('span',{class:'muted'},'0.22  /  Fictional data'));
 }
 function go(i, sel) {
   if (i !== 1) { S.editReq = null; S.draft = null; }
   if (i !== S.stop || sel) S.tryLever = null;
   S.stop = i;
   if (sel && i === 5) S.trial = sel;
-  if (sel && i >= 1 && i <= 4) S.request = sel;
+  if (sel && ((i >= 1 && i <= 4) || i === 7 || i === 8 || i === 10 || i === 13 || i === 11)) S.request = sel;
   road(); render(); $('main').scrollTop = 0;
 }
-function render() { PLANMEMO = new WeakMap(); LOADMEMO = new Map(); $('tip').classList.remove('show'); $('main').replaceChildren(h('div', { class: 'wrap' }, S.stop < 0 ? setupStop() : STOPS[S.stop][1]())); }
+function render() { PLANMEMO = new WeakMap(); LOADMEMO = new Map(); $('tip').classList.remove('show'); $('main').replaceChildren(h('div', { class: 'wrap' }, S.stop===15 ? capacityPage() : S.stop===14 ? implementationPage() : S.stop===11 ? calendarPage() : S.stop===12 ? libraryPage() : S.stop===13 ? amendPage() : S.stop===10 ? protocolPage() : S.stop===9 ? labPage() : S.stop===8 ? forecastPage() : S.stop===6 ? todayView() : S.stop===7 ? reviewView() : S.stop < 0 ? setupStop() : STOPS[S.stop][1]())); }
 function head(i, title, sub, extra) {
   return h('div', { class: 'stop-head' }, h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, i < 0 ? 'Before the road · Site setup' : `Stop ${i + 1} of ${STOPS.length} · ${STOPS[i][0]}`), h('h1', {}, title),
     sub ? h('div', { class: 'muted', style: { marginTop: '6px', maxWidth: '760px', lineHeight: 1.45 } }, sub) : null), extra);
@@ -449,12 +456,13 @@ function personValue(p, field) {
 }
 const cmp = (v, op, a, b) => op === '>=' ? v >= a : op === '>' ? v > a : op === '<=' ? v <= a : op === '<' ? v < a : op === 'between' ? v >= a && v <= b : String(v).toLowerCase() === String(a).toLowerCase();
 function ruleOn(c, p, pool, r) {                  // 'pass' | 'fail' | 'unknown', with the reason for a fail
+  if (c.vague || /\bor\b/i.test(c.text)&&!c.excl || c.excl && /\band\b/i.test(c.text) && (c.checks||[]).length>1) return {s:'unknown'};
   let known = 0;
   for (const k of c.checks || []) {
     const raw = personValue(p, k.field);
     if (raw == null) continue;
     const a = toPersonUnits(k.field, k.value, k.unit), b = k.value2 != null ? toPersonUnits(k.field, k.value2, k.unit) : null;
-    if (a == null) continue;
+    if (a == null || (k.value2 != null && b == null) || !['>=','>','<=','<','between','=','=='].includes(k.op)) continue;
     known++;
     const met = cmp(raw, k.op, a, b);
     if (k.applies === 'excludes' ? met : !met) return { s: 'fail', why: `${k.field === 'ecog' ? 'ECOG' : k.field.length <= 4 ? k.field.toUpperCase() : k.field.replace(/_/g, ' ')} ${raw}` };
@@ -464,7 +472,7 @@ function ruleOn(c, p, pool, r) {                  // 'pass' | 'fail' | 'unknown'
     known++;
     if ((p.flags || []).includes(fl)) return { s: 'fail', why: fl.replace(/_/g, ' ') + ' on the problem list' };
   }
-  return { s: known ? 'pass' : 'unknown' };
+  return { s: known && known===(c.checks||[]).length+(c.excl?(c.flags||[]).length:0) ? 'pass' : 'unknown' };
 }
 const inPool = (p, r) => (p.conditions || []).some(c => c.toLowerCase() === String(r.condition).toLowerCase());
 function poolFor(r) { const ps = S.site.pools || []; return ps.find(p => p.id === r.pool) || ps.find(p => p.condition === r.condition) || null; }
@@ -493,14 +501,12 @@ function poolEval(r, pool) {                      // every person on the list: o
     if (!inPool(p, r)) return { p, cat: 'other' };
     const unk = [];
     for (const c of rules) { const x = ruleOn(c, p, pool, r); if (x.s === 'fail') return { p, cat: 'out', fail: c, why: x.why }; if (x.s === 'unknown') unk.push(c); }
-    return { p, cat: unk.length ? 'maybe' : 'fits', unk, pf: unk.reduce((a, c) => a * rateOf(c), 1) };
+    return { p, cat: unk.length ? 'maybe' : 'fits', unk, pf: rules.length ? (rules.length-unk.length)/rules.length : 0 };
   });
   const cand = rows.filter(x => x.pf != null).sort((a, b) => b.pf - a.pf || String(b.p.last_seen || '').localeCompare(String(a.p.last_seen || '')));
-  const should = cand.reduce((a, x) => a + x.pf, 0), would = should * agreePass;
-  cand.slice(0, Math.round(would)).forEach(x => { x.would = true; });
   const outBy = new Map();
   for (const x of rows.filter(x => x.cat === 'out')) outBy.set(x.fail, (outBy.get(x.fail) || 0) + 1);
-  return { rows, cand, should, would, fits: rows.filter(x => x.cat === 'fits').length, maybe: rows.filter(x => x.cat === 'maybe').length,
+  return { rows, cand, fits: rows.filter(x => x.cat === 'fits').length, maybe: rows.filter(x => x.cat === 'maybe').length,
     out: rows.filter(x => x.cat === 'out').length, other: rows.filter(x => x.cat === 'other').length, outBy: [...outBy].sort((a, b) => b[1] - a[1]) };
 }
 function ensurePools() {                          // fictional lists for the demo: open requests, the two biggest conditions, and every running trial's condition
@@ -543,54 +549,11 @@ function poolPicture(ev, r) {                     // one dot per person on the l
     const p = x.p, who = `${p.name}, ${p.age}, ${p.sex}${p.ecog != null ? ', ECOG ' + p.ecog : ''}`;
     tip(c, [h('b', {}, who), h('br'),
       x.cat === 'other' ? `Not on the list for ${r.condition.toLowerCase()}.` : x.cat === 'out' ? `Ruled out by "${x.fail.text}" (${x.why}).`
-        : x.cat === 'fits' ? `Fits every rule.${x.would ? ' Among the likeliest to join.' : ''}` : `Passes everything the list shows; ${pct(x.pf)} likely to pass the ${plural(x.unk.length, 'rule')} still to check in the chart: ${x.unk.map(c => GUIDE.kindLabels[c.kind] || c.kind).join(', ')}.${x.would ? ' Among the likeliest to join.' : ''}`],
-      x.pf != null ? `P(eligible | list) ${pct(x.pf)}; last seen ${fmt(p.last_seen)}` : null);
+        : x.cat === 'fits' ? 'All supported checks pass.' : `Unresolved checks: ${x.unk.map(c=>c.text).join(', ')}`],
+      x.pf != null ? `Rule coverage ${pct(x.pf)}; last seen ${fmt(p.last_seen)}` : null);
     g.append(c);
   });
   return g;
-}
-function importPool() {
-  const conds = Object.keys(S.site.population || {});
-  const st = { name: '', condition: currentRequest()?.condition || conds[0], text: '' };
-  const veil = h('div', { class: 'veil', onclick: e => { if (e.target === veil) veil.remove(); } });
-  const add = () => {
-    const lines = st.text.split(/\r?\n/).filter(l => l.trim());
-    if (lines.length < 2) return toast('Paste a header line and at least one person');
-    const sep = lines[0].includes('\t') ? '\t' : lines[0].split(';').length > lines[0].split(',').length ? ';' : ',';
-    const head = lines[0].split(sep).map(x => x.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'));
-    const LABS = ['anc', 'platelets', 'hemoglobin', 'creatinine', 'egfr', 'alt', 'ast', 'bilirubin', 'hba1c', 'bmi', 'fev1', 'ldl', 'albumin', 'inr', 'glucose', 'triglycerides', 'potassium', 'lvef', 'qtc', 'psa', 'weight'];
-    const FL = ['current_smoker', 'other_malignancy', 'heart_failure', 'myocardial_infarction', 'stroke', 'diabetes', 'renal_impairment', 'hepatic_impairment', 'psychiatric_illness', 'autoimmune', 'active_infection', 'hiv', 'hepatitis_b', 'hepatitis_c', 'organ_transplant', 'seizure_epilepsy', 'substance_use_disorder', 'pregnant_or_breastfeeding', 'uncontrolled_hypertension', 'coronary_heart_disease'];
-    const recorded = new Set(), people = [];
-    lines.slice(1).forEach((l, i) => {
-      const v = l.split(sep).map(x => x.trim()), p = { id: 'p' + (i + 1), name: 'Person ' + (i + 1), conditions: [st.condition], labs: {}, flags: [] };
-      head.forEach((k, j) => {
-        const x = v[j];
-        if (x == null || x === '') return;
-        if (/^(name|patient|label|id|initials)$/.test(k)) p.name = x;
-        else if (k === 'age') { p.age = +x; recorded.add('age'); }
-        else if (/^(sex|gender)$/.test(k)) { p.sex = /^f/i.test(x) ? 'female' : /^m/i.test(x) ? 'male' : x; recorded.add('sex'); }
-        else if (/^(condition|conditions|diagnosis|diagnoses)$/.test(k)) p.conditions = x.split(/[|;]/).map(s => s.trim()).filter(Boolean);
-        else if (k === 'ecog') { p.ecog = +x; recorded.add('ecog'); }
-        else if (k === 'flags' || k === 'problems') { for (const f of x.split(/[|;]/).map(s => s.trim().toLowerCase().replace(/\s+/g, '_'))) { p.flags.push(f); recorded.add(f); } }
-        else if (LABS.includes(k)) { p.labs[k] = +x; recorded.add(k); }
-        else if (FL.includes(k)) { recorded.add(k); if (/^(1|y|yes|true|x)$/i.test(x)) p.flags.push(k); }
-        else if (k === 'last_seen') p.last_seen = x;
-      });
-      people.push(p);
-    });
-    if (head.includes('flags') || head.includes('problems')) FL.forEach(f => recorded.add(f));
-    const pool = { id: 'pool-own-' + Date.now().toString(36), name: st.name || `${st.condition} list (imported)`, condition: st.condition, source: `Imported ${fmt(S.site.today)}: ${people.length} people, columns ${head.join(', ')}`, made: S.site.today, recorded: [...recorded], people };
-    (S.site.pools = S.site.pools || []).push(pool);
-    const r = currentRequest(); if (r && r.condition === st.condition) r.pool = pool.id;
-    save(); veil.remove(); render(); toast(`${people.length} people imported`);
-  };
-  veil.append(h('div', { class: 'modal' }, h('h2', {}, 'Import a candidate list'),
-    h('p', { class: 'muted', style: { marginTop: '-6px' } }, 'Paste a table from a records query or spreadsheet: one person per line, first line the column names. Columns Throughline uses: name, age, sex, condition, ecog, flags (separated by ;), and lab columns such as anc, platelets, hemoglobin, creatinine, egfr, alt, ast, bilirubin, hba1c, bmi, fev1, ldl. The list stays in this computer\'s workspace.'),
-    h('div', { class: 'form-row' }, h('label', { class: 'field', style: { flex: 1 } }, 'Name of the list', h('input', { type: 'text', oninput: e => { st.name = e.target.value; } })),
-      h('label', { class: 'field' }, 'Condition', h('select', { onchange: e => { st.condition = e.target.value; } }, conds.map(c => h('option', { selected: c === st.condition }, c))))),
-    h('label', { class: 'field', style: { marginTop: '10px' } }, 'The table', h('textarea', { rows: 10, placeholder: 'name,age,sex,ecog,anc,platelets,flags\nA. Smith,64,F,1,3.2,210,current_smoker\n...', oninput: e => { st.text = e.target.value; } })),
-    h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '12px' } }, h('button', { class: 'btn ghost', onclick: () => veil.remove() }, 'Cancel'), h('button', { class: 'btn primary', onclick: add }, 'Import'))));
-  document.body.append(veil);
 }
 async function addRule(r, text, excl) {
   if (!text.trim()) return;
@@ -623,6 +586,7 @@ function ruleRow(r, c, i) {
 }
 function patientsStop() {
   const r = currentRequest();
+  if(r?.decision) return panel(h('h2',{},'This reply is recorded'),jump('View original review',7,r.id));
   if (!r) return h('div', {}, head(2, 'Recruitment Pool'), next(2));
   if (ensurePools()) save();
   if (r.criteria.some(c => !('checks' in c))) readRuleChecks(r);
@@ -634,30 +598,28 @@ function patientsStop() {
   const poolBar = h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } },
     poolsFor.length ? h('select', { onchange: e => { r.pool = e.target.value; save(); render(); } }, poolsFor.map(p => h('option', { value: p.id, selected: pool && p.id === pool.id }, `${p.name} (${p.people.length})`))) : h('span', { class: 'muted' }, `No list for ${r.condition.toLowerCase()} yet.`),
     h('span', { style: { flex: 1 } }),
-    h('button', { class: 'btn small', onclick: importPool }, 'Import a list'),
+    h('span',{class:'muted'},'Fictional pools only'),
     h('button', { class: 'btn small', onclick: () => { const n = Math.max(60, Math.min(400, Math.round((S.site.population[r.condition] || 200) * 0.28))); const p = GEN.pool(S.site, r.condition, n, `${S.site.id}-${r.condition}-${Date.now()}`, `${r.condition} list ${poolsFor.length + 1} (fictional)`); (S.site.pools = S.site.pools || []).push(p); r.pool = p.id; save(); render(); toast(`A fictional list of ${n} people`); } }, '✦ Fictional list'),
     pool ? h('button', { class: 'btn ghost small', onclick: () => { if (!confirm(`Remove the list "${pool.name}"?`)) return; S.site.pools = S.site.pools.filter(p => p !== pool); delete r.pool; save(); render(); } }, 'Remove list') : null);
   const sw = (c, n, l, t) => h('div', { class: 'pl', title: t }, h('span', { class: 'sw', style: { background: c } }), h('b', {}, n), ' ', l);
-  const legend = ev ? h('div', { class: 'poollegend' }, sw('#c9572c', Math.round(ev.would), 'expected to join', 'expected after consent and screening, the likeliest first'),
-    h('div', { class: 'pl', title: 'nothing on the list rules them out; the shade is how likely they are to pass the rules the list cannot check' }, h('b', {}, ev.fits + ev.maybe), ' pass the list ',
-      h('span', { class: 'ramp' }, h('i', {}, 'long shot'), h('span', { class: 'bar', style: { background: `linear-gradient(90deg, ${likelyShade(0)}, ${likelyShade(0.25)}, ${likelyShade(1)})` } }), h('i', {}, 'likely')),
-      h('span', { class: 'faint' }, ` about ${Math.round(ev.should)} eligible after chart checks`)),
+  const legend = ev ? h('div',{class:'poollegend'},
+    sw(likelyShade(1),ev.fits,'checks passed','All active checks passed'),
+    sw(likelyShade(.4),ev.maybe,'unresolved','Darker shades indicate more checks with data'),
     sw('#c9b5a8', ev.out, 'ruled out', 'a rule the list can check rules them out'), sw('#e7e2d6', ev.other, 'other conditions', 'on the list, but not for this condition')) : null;
   const outBars = ev && ev.outBy.length ? h('div', { style: { marginTop: '12px' } }, h('h3', { style: { marginBottom: '6px' } }, 'Ruled out by'),
     ev.outBy.slice(0, 6).map(([c, n]) => h('div', { class: 'obar' }, h('span', { class: 'ot', title: c.text }, c.text), h('span', { class: 'ob' }, h('span', { style: { width: pct(n / ev.out) } })), h('b', {}, n)))) : null;
   const best = ev ? ev.cand.slice(0, 10) : [];
-  const plain = ev ? `Your ${pool.name.toLowerCase()} has ${(ev.rows.length - ev.other).toLocaleString()} ${ev.rows.length - ev.other === 1 ? 'person' : 'people'} with ${r.condition.toLowerCase()}. ${ev.fits + ev.maybe} pass everything the list can show and ${ev.out} are ruled out. Once the remaining rules are checked in their charts, about ${Math.round(ev.should)} should qualify${ev.fits ? ` (${ev.fits} already meet every rule)` : ''}, and ${Math.round(ev.would)} ${Math.round(ev.would) === 1 ? 'is' : 'are'} expected to join from this list alone. Over ${r.months} months, with new patients arriving, about ${Math.round(f.byPatients)} would enroll (range ${f.low}–${f.high}).`
-    : `Of the ${f.pop.toLocaleString()} people with ${r.condition.toLowerCase()} you would see in those ${r.months} months, about ${Math.round(f.onPaper)} fit every rule, and about ${Math.round(f.byPatients)} would enroll (range ${f.low}–${f.high}).`;
+  const plain = (ev ? `${ev.fits} pass all active checks, ${ev.maybe} have unresolved requirements and ${ev.out} fail at least one check. `:'')+`Enrollment scenario: ${f.low}–${f.high} over ${r.months} months. The funnel shows the midpoint.`;
   return h('div', {}, head(2, 'Recruitment Pool', `${r.name}'s rules against your candidate list today, and against everyone with ${r.condition.toLowerCase()} the site will see while enrollment is open.`),
     say(plain + (guesses ? ` ${plural(guesses, 'rule')} still rest${guesses === 1 ? 's' : ''} on a guess; a count from your records narrows the range.` : ''),
-      `${ev ? `List n=${ev.rows.length - ev.other}: fully eligible on checkable criteria ${ev.fits}, possibly eligible ${ev.maybe}, excluded ${ev.out}; expected eligible ${r1(ev.should)}, expected enrolled ${r1(ev.would)}. ` : ''}Window base ${f.pop} over ${r.months} mo; eligible ${Math.round(f.onPaper)}; consent ${pct(AG())}, screen-pass ${pct(1 - SFR())} → ${r1(f.byPatients)} (95% range ${f.low}–${f.high}); rates: ${['count', 'you', 'list', 'estimate', 'guess'].map(s => [s, r.criteria.filter(c => !c.off && rateInfo(c).src === s).length]).filter(x => x[1]).map(([s, n]) => `${n} ${s}`).join(', ')}.${off ? ` ${plural(off, 'criterion')} off for what-if.` : ''}`),
+      `${ev ? `List n=${ev.rows.length - ev.other}: pass all checks ${ev.fits}, possibly eligible ${ev.maybe}, excluded ${ev.out}. ` : ''}Window base ${f.pop} over ${r.months} mo; eligible ${Math.round(f.onPaper)}; consent ${pct(AG())}, screen-pass ${pct(1 - SFR())} → ${r1(f.byPatients)} (95% range ${f.low}–${f.high}); rates: ${['count', 'you', 'list', 'estimate', 'guess'].map(s => [s, r.criteria.filter(c => !c.off && rateInfo(c).src === s).length]).filter(x => x[1]).map(([s, n]) => `${n} ${s}`).join(', ')}.${off ? ` ${plural(off, 'criterion')} off for what-if.` : ''}`),
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', { style: { flex: 1 } }, 'Your recruitment pool'), poolBar),
       pool ? h('div', { class: 'hint', style: { margin: '4px 0 10px' } }, `${pool.source}. One dot per person; hover for who they are and why. ${pool.fictional ? 'Every person here is invented.' : ''}`) : null,
       ev ? h('div', { class: 'grid', style: { gridTemplateColumns: 'minmax(0,1.5fr) minmax(0,1fr)', gap: '22px', alignItems: 'start' } }, h('div', {}, poolPicture(ev, r), legend),
-        h('div', {}, h('h3', { style: { marginBottom: '6px' } }, 'Best candidates'), h('div', { class: 'hint', style: { marginBottom: '6px' } }, 'Likeliest to be eligible, with what still needs checking.'),
+        h('div', {}, h('h3', { style: { marginBottom: '6px' } }, 'Records to review'), h('div', { class: 'hint', style: { marginBottom: '6px' } }, 'Sorted by percentage of checks with data.'),
           h('table', { class: 'cands' }, best.map(x => h('tr', {}, h('td', {}, h('b', {}, x.p.name), h('div', { class: 'faint' }, `${x.p.age} ${x.p.sex === 'female' ? 'F' : 'M'}${x.p.ecog != null ? ' · ECOG ' + x.p.ecog : ''} · seen ${fmtShort(x.p.last_seen)}`)),
             h('td', {}, x.unk.length ? [...new Set(x.unk.map(c => GUIDE.kindLabels[c.kind] || c.kind))].map(k => h('span', { class: 'chip plain', style: { margin: '1px' }, title: x.unk.filter(c => (GUIDE.kindLabels[c.kind] || c.kind) === k).map(c => c.text).join('\n') }, k)) : h('span', { class: 'chip good' }, 'all rules met')), h('td', { class: 'r' }, pct(x.pf))))),
-          outBars)) : h('p', { class: 'muted' }, 'Import a list from your records, or make a fictional one, to see the rules against real candidates.')),
+          outBars)) : h('p', { class: 'muted' }, 'Generate a fictional list to explore the criteria.')),
     h('div', { class: 'card', style: { marginTop: '18px' } }, h('div', { class: 'row' }, h('h2', { style: { flex: 1 } }, `Over the ${r.months} months: where the patients go`), scaleSwitch()), h('div', { class: 'hint', style: { margin: '4px 0 6px' } }, 'Everyone with the condition the site will see while enrollment is open. Under each drop-out: where its rate comes from. Hover for numbers; click a drop-out to switch that rule off.'), sankey(f, r)),
     h('div', { class: 'grid g-wide', style: { marginTop: '18px' } },
       h('div', { class: 'card' }, h('h2', {}, 'The rules'), h('div', { class: 'hint', style: { marginBottom: '6px' } }, `${r.name}'s criteria from Requests; editable here. Rate source, in order: your count, your slider, the list, the guide value for the kind of rule.`),
@@ -694,11 +656,11 @@ const EFF_STEPS = [[0.8, 'quicker'], [0.9, 'a little quicker'], [1, 'typical'], 
 function efficiency(kind) { const e = S.site.efficiency || {}; return (e.team || 1) * ((e.tasks || {})[kind] || 1); }
 const slotsOf = (kind, minutes) => Math.max(1, Math.round(minutes * efficiency(kind) / SLOT));
 const can = (p, kind) => { const T = TASKS[kind]; return (!T.roles || T.roles.includes(p.role)) && (!T.cert || (p.certs || []).includes(T.cert)); };
-function weekTasks(extra) {                       // the tasks of a typical week: every active trial, plus the request being weighed
+function weekTasks(extra, dated) {                       // the tasks of a typical week: every active trial, plus the request being weighed
   const out = [], certsOf = o => (o.needs && o.needs.certs) || ['Phlebotomy'];
   const add = (src, kind, minutes, i, more) => out.push({ id: `${src.id}:${kind}:${i}`, src, kind, minutes, slots: slotsOf(kind, minutes), ...more });
-  const items = S.site.trials.filter(t => t.status !== 'Closed').map(t => ({ o: t, isNew: false, visits: activePatients(t) * t.visits_per_month / GUIDE.weeksPerMonth, screened: t.status === 'Enrolling' ? recent(t, 'screened') : 0, status: t.status }));
-  if (extra) items.push({ o: extra.r, isNew: true, visits: extra.n * extra.r.visits_per_month / GUIDE.weeksPerMonth, screened: extra.n / Math.max(1, extra.r.months * GUIDE.weeksPerMonth) / (1 - SFR()), status: 'New' });
+  const items = dated || S.site.trials.filter(t => t.status !== 'Closed').map(t => ({ o: t, isNew: false, visits: activePatients(t) * t.visits_per_month / GUIDE.weeksPerMonth, screened: t.status === 'Enrolling' ? recent(t, 'screened') : 0, status: t.status }));
+  if (extra && !dated) items.push({ o: extra.r, isNew: true, visits: extra.n * extra.r.visits_per_month / GUIDE.weeksPerMonth, screened: extra.n / Math.max(1, extra.r.months * GUIDE.weeksPerMonth) / Math.max(0.01, 1 - SFR()), status: 'New' });
   for (const it of items) {
     const o = it.o, c = certsOf(o), src = { id: o.id || 'new', name: o.name, isNew: it.isNew, coordinator: o.coordinator, investigator: o.investigator };
     const C = o.coord_hours_per_visit * 60, side = ['Phlebotomy', 'ECG', 'Spirometry'].reduce((m, k) => m + (c.includes(k) ? TASKS[{ Phlebotomy: 'blood', ECG: 'ecg', Spirometry: 'spiro' }[k]].min : 0), 0);
@@ -720,13 +682,13 @@ function weekTasks(extra) {                       // the tasks of a typical week
     const adm = (GUIDE.adminHours[it.status] ?? GUIDE.adminHours.Enrolling) * 60;
     for (let a = 0; a < Math.ceil(adm / 60); a++) add(src, 'admin', Math.min(60, adm - a * 60), a);
     add(src, 'piadmin', GUIDE.piAdminHours * 60, 0);
-    if (it.status === 'Start-up' || it.status === 'New') { const reg = (o.startup_hours || 80) / GUIDE.startupWeeks * 60; for (let a = 0; a < Math.ceil(reg / 60); a++) add(src, 'regulatory', Math.min(60, reg - a * 60), a); }
+    if (it.status === 'Start-up' || it.status === 'New') { const reg = (o.startup_hours ?? 80) / (it.startupWeeks || GUIDE.startupWeeks) * 60; for (let a = 0; a < Math.ceil(reg / 60); a++) add(src, 'regulatory', Math.min(60, reg - a * 60), a); }
     src.visits = it.visits;
   }
   return out;
 }
-function draftWeek(tasks) {                       // greedy draft: pinned first, then the most constrained, onto whoever is qualified and emptiest
-  const staff = S.site.staff, days = SETUP.days, pins = (S.site.plan && S.site.plan.pins) || {}, gdays = (S.site.plan && S.site.plan.days) || {};
+function draftWeek(tasks,staff=S.site.staff,dated=false) {                       // greedy draft: pinned first, then the most constrained, onto whoever is qualified and emptiest
+  const days = SETUP.days, pins = dated ? {} : S.site.plan?.pins || {}, gdays = dated ? {} : S.site.plan?.days || {};
   const cap = {}, used = {}, place = [];
   for (const p of staff) { const ds = daysOf(p); for (const d of ds) { cap[p.id + d] = Math.min(20, Math.round(p.hours * p.research_share / Math.max(1, ds.length) * 60 / SLOT)); used[p.id + d] = 0; } }
   const room = (p, d, lim) => cap[p.id + d] == null ? -1 : Math.floor(cap[p.id + d] * lim) - used[p.id + d];
@@ -919,14 +881,14 @@ function peopleStop() {
   const r = currentRequest();
   if (!r) return h('div', {}, head(3, 'Work & Scheduling'), next(3));
   const f = feasibility(r); S.planN = S.planN || {};
-  const n = Math.max(1, S.planN[r.id] ?? r.ask), setN = v => { S.planN[r.id] = Math.max(1, Math.round(v)); render(); };
+  const n = Math.min(500,Math.max(1, S.planN[r.id] ?? r.ask)), setN = v => { S.planN[r.id] = Math.max(1, Math.round(v)); render(); };
   const W = weekPlan({ r, n }), P = pointers(W, r, n);
-  const maxN = Math.max(r.ask, f.byPlan === Infinity ? 0 : f.byPlan, Math.min(60, Math.ceil(f.byPatients)), 5);
-  const nCard = h('div', { class: 'card', style: { marginBottom: '18px' } }, h('div', { class: 'row', style: { gap: '14px', flexWrap: 'wrap' } },
+  const maxN = Math.min(500,Math.max(r.ask, f.byPlan === Infinity ? 0 : f.byPlan, Math.min(60, Math.ceil(f.byPatients)), 5));
+  const nCard = h('div', { class: 'card', style: { marginBottom: '18px' } }, line('Typical week · staffing sketch','Includes administrative tasks. Use Forecast for protocol dates, procedures and room conflicts.',jump('Dated forecast',8,r.id)), h('div', { class: 'row', style: { gap: '14px', flexWrap: 'wrap' } },
     h('b', {}, 'Patients to plan for'), h('input', { type: 'range', min: 1, max: maxN, value: Math.min(n, maxN), style: { flex: 1, minWidth: '180px' }, oninput: e => { e.target.nextSibling.textContent = e.target.value; }, onchange: e => setN(+e.target.value) }), h('b', { class: 'nval' }, n),
     h('button', { class: 'btn small ' + (n === r.ask ? 'primary' : 'ghost'), onclick: () => setN(r.ask) }, `Asked: ${r.ask}`),
-    h('button', { class: 'btn small ' + (n === f.byPlan ? 'primary' : 'ghost'), disabled: f.byPlan === Infinity, onclick: () => setN(f.byPlan) }, f.byPlan === Infinity ? `The week fits ${r.ask}+` : `Most that fit: ${f.byPlan}`),
-    h('span', { class: 'faint' }, `Enrollment Analysis uses the most that fit (${f.byPlan === Infinity ? 'not limiting' : f.byPlan}) and what the patients allow (${Math.round(f.byPatients)}).`)));
+    h('button', { class: 'btn small ' + (n === f.byPlan ? 'primary' : 'ghost'), disabled: f.byPlan === Infinity, onclick: () => setN(f.byPlan) }, f.byPlan === Infinity ? `The week fits ${r.ask}+` : `Dated scenario: ${f.byPlan}`),
+    h('span', { class: 'faint' }, `Enrollment Analysis uses a tested dated scenario (${f.byPlan === Infinity ? 'not limiting' : f.byPlan}) and what the patients allow (${Math.round(f.byPatients)}).`)));
   const pick = (role, key) => h('label', { class: 'field' }, role, h('select', { onchange: ev => { r[key] = ev.target.value; save(); render(); } },
     staffBy(role).map(p => h('option', { value: p.id, selected: p.id === r[key] }, `${p.name} (${daysOf(p).join(' ')})`))));
   const c = person(r.coordinator), newT = W.tasks.filter(t => t.src.isNew), newH = newT.reduce((m, t) => m + t.slots, 0) * SLOT / 60;
@@ -981,14 +943,14 @@ function confidence(r, f) {                       // firm / fair / rough: where 
   const ownN = S.site.own ? (S.site.own.agree != null) + (S.site.own.screenFail != null) : 0;
   const solid = info.filter(([, i]) => ['count', 'list', 'you'].includes(i.src)).length + ownN, share = (solid) / (act.length + 2);
   const width = (f.high + 1) / (f.low + 1);
-  const level = share >= 0.6 && width < 2.5 ? 'firm' : share < 0.3 || width > 4 ? 'rough' : 'fair';
+  const level = 'scenario';
   const weak = info.filter(([, i]) => i.src === 'guess' || i.src === 'estimate').sort((a, b) => (b[1].hi / Math.max(.01, b[1].lo)) - (a[1].hi / Math.max(.01, a[1].lo)))[0];
   return { level, share, width, solid, of: act.length + 2, weak: weak && weak[0],
-    say: level === 'firm' ? 'Firm: most rules rest on your counts or your list.' : level === 'fair' ? 'Fair: some rules still rest on guesses.' : 'Rough: most rules rest on guesses, so the range is wide.' };
+    say: 'Planning midpoint only. The range shows possible overlap under fixed assumptions, not a confidence interval.' };
 }
 function curveOf(r, f) {                          // expected enrollment month by month: half pace for the first two months, then steady
   const M = Math.max(1, Math.round(r.months)), eff = Math.max(0.5, M - 1), rate = f.realistic / eff;
-  const loT = Math.min(f.realistic, f.low), hiT = f.limit === 'patients' ? Math.max(f.realistic, f.high) : Math.max(f.realistic, Math.min(f.high, Math.ceil(f.realistic * 1.15)));
+  const loT = Math.min(f.realistic, f.low), hiT = Math.min(f.high, f.byPlan);
   const cumAt = (m, tot) => Math.min(tot, tot / eff * (Math.min(m, 2) * 0.5 + Math.max(0, m - 2)));
   const pts = []; for (let m = 0; m <= M; m++) pts.push({ m, mid: cumAt(m, f.realistic), lo: cumAt(m, loT), hi: cumAt(m, hiT) });
   const reach = pts.find(p => p.mid >= r.ask), first = rate > 0 ? Math.min(M, rate >= 1 ? 1 / (rate * 0.5) : 2 + (1 - rate) / rate) : null;
@@ -1068,7 +1030,7 @@ function promiseStop() {
   const f = feasibility(r), v = verdictOf(r, f), c = person(r.coordinator), conf = confidence(r, f), C = curveOf(r, f);
   const L = levers(r, f), tried = L.find(l => l.id === S.tryLever);
   const alt = tried ? { lv: tried, f: tried.f, C: curveOf(r, tried.f) } : null;
-  const why = { patients: 'There are not enough patients who fit.', schedule: `${first(c.name)} and ${first(person(r.investigator).name)} are rarely in on the same day.`, coordinator: `${first(c.name)}'s time runs out first.`, investigator: `${first(person(r.investigator).name)}'s time runs out first.`, planner: 'The week has no room: the new visits would not fit around the work already there (Work & Scheduling).' }[f.limit];
+  const why = { patients: 'There are not enough patients who fit.', schedule: `${first(c.name)} and ${first(person(r.investigator).name)} are rarely in on the same day.`, coordinator: `${first(c.name)}'s time runs out first.`, investigator: `${first(person(r.investigator).name)}'s time runs out first.`, planner: 'Some tested enrollment sizes left unplaced appointments. Check individual dates in Forecast.' }[f.limit];
   const plain = v.state === 'good' ? `The estimate, ${f.realistic}, meets the ${r.ask} asked.`
     : v.state === 'warn' && f.realistic >= r.ask ? `You could promise the ${r.ask} they ask for, but first: ${f.gaps.map(g => g.t).join('; ')}.`
     : v.state === 'warn' ? `Offer ${f.realistic}, not ${r.ask}. ${why}`
@@ -1097,7 +1059,7 @@ function promiseStop() {
           h('li', {}, `${Math.round(f.onPaper)} of the ${f.pop.toLocaleString()} ${r.condition.toLowerCase()} patients you would see in ${r.months} months fit the rules; about ${Math.round(f.byPatients)} would enroll.`),
           f.rivals.length ? h('li', {}, `${f.rivals.map(t => t.name).join(', ')} compete for the same people.`) : null,
           (L0 => h('li', {}, `${[c, person(r.investigator)].map(p => { const x = L0.find(z => z.p.id === p.id); return x ? `${first(p.name)} (${p.role.toLowerCase()}) is ${pct(x.used / Math.max(0.1, x.avail))} booked` : null; }).filter(Boolean).join('; ')} before ${r.name}.`))(siteLoad()),
-          h('li', {}, f.byPlan === Infinity ? 'The week planner fits every visit.' : f.byPlan === 0 ? 'The week planner has no room for even one patient\'s visits.' : `The week planner fits the visits of up to ${f.byPlan} patients.`),
+          h('li', {}, f.byPlan === Infinity ? 'Schedule unavailable.' : f.byPlan === 0 ? 'No sampled enrollment size placed every appointment.' : `A dated scenario placed visits for ${f.byPlan} patients. Other counts may also fit.`),
           f.byDays !== Infinity ? h('li', {}, f.both.length ? `Coordinator and investigator are both in on ${f.both.join(', ')} only.` : 'Coordinator and investigator are never in on the same day.') : null,
           f.gaps.map(g => h('li', { style: { color: 'var(--bad)' } }, `Gap: ${g.t}. ${g.fix[0].toUpperCase() + g.fix.slice(1)}.`)),
           f.thin.map(g => h('li', { style: { color: 'var(--warn)' } }, `Thin: ${g.t}; ${g.fix}.`)),
@@ -1120,21 +1082,23 @@ function answerBox(r, v) {
         !d.accepted && d.promise > 0 ? h('button', { class: 'btn primary', onclick: () => accept(r) }, 'The sponsor said yes: add it as a trial') : null,
         !d.accepted ? h('button', { class: 'btn ghost small', onclick: () => { delete r.decision; save(); render(); } }, 'Reopen') : null));
   }
-  const st = { promise: v.promise, note: '' };
-  return h('div', {},
-    h('div', { class: 'form-row' }, h('label', { class: 'field' }, 'Promise', h('input', { type: 'number', min: 0, value: st.promise, oninput: e => { st.promise = +e.target.value; } })),
-      h('label', { class: 'field', style: { flex: 1 } }, 'Note to the sponsor', h('input', { type: 'text', placeholder: 'e.g. we can do more with a second coordinator', oninput: e => { st.note = e.target.value; } }))),
-    h('div', { class: 'row', style: { marginTop: '10px' } },
-      h('button', { class: 'btn primary', onclick: () => { r.decision = { promise: st.promise, note: st.note, date: S.site.today, verdict: v.v }; save(); render(); toast(`${r.name}: answer recorded`); } }, 'Record this answer'),
-      h('button', { class: 'btn', onclick: () => { r.decision = { promise: 0, note: st.note || 'Declined', date: S.site.today, verdict: 'Declined' }; save(); render(); toast(`${r.name}: declined`); } }, 'Decline')),
-    h('div', { class: 'hint', style: { marginTop: '8px' } }, 'Recorded here only; Throughline sends nothing anywhere.'));
+  return h('button',{class:'btn primary',onclick:()=>go(7,r.id)},'Review and record reply →');
 }
 function accept(r) {
-  const t = { id: 't' + Date.now().toString(36), name: r.name, title: r.title, sponsor: r.sponsor, phase: r.phase, condition: r.condition, status: 'Start-up',
+  if (r.decision.accepted || S.site.trials.some(t=>t.requestId===r.id)) return;
+  if (r.decision.basis && JSON.stringify(requestInputs(r))!==JSON.stringify(r.decision.basis.request)) return alert('Request changed. Reopen and review before adding a trial.');
+
+  const t = { requestId:r.id, id: 't' + Date.now().toString(36), name: r.name, title: r.title, sponsor: r.sponsor, phase: r.phase, condition: r.condition, status: 'Start-up',
     start: r.start, enroll_end: iso(addDays(D(r.start), Math.round(r.months * 30.4))), target: r.decision.promise, visits_per_month: r.visits_per_month,
     coord_hours_per_visit: r.coord_hours_per_visit, pi_hours_per_visit: r.pi_hours_per_visit, treatment_months: r.treatment_months || 12, startup_hours: r.startup_hours,
     coordinator: r.coordinator, investigator: r.investigator, log: [], needs: r.needs, criteria: (r.criteria || []).map(c => ({ ...c })), pool: (poolFor(r) || {}).id };
   { const f = feasibility(r), C = curveOf(r, f); t.forecast = { made: S.site.today, realistic: f.realistic, low: C.loT, high: C.hiT, months: r.months, agree: AG(), screenFail: SFR(), approachPerMonth: f.byPatients / Math.max(0.01, AG() * (1 - SFR())) / Math.max(1, r.months) }; }
+  if(r.decision.basis) t.forecast=structuredClone(r.decision.basis.forecast);
+  if(r.decision.basis?.calendar){
+    const plan=r.decision.basis.calendar;
+    t.start=plan.start;t.enroll_end=dayText(dayIndex(t.start)+Math.round(r.months*30.4375));
+    t.visitOffsets=plan.offsets; if(r.protocol)t.protocol=structuredClone(r.protocol);
+  }
   S.site.trials.push(t); r.decision.accepted = true; save(); toast(`${r.name} added to your trials, in start-up`); go(5, t.id);
 }
 
@@ -1258,7 +1222,7 @@ function bumpLog(t, field, by, reason) {          // the pipeline writes into th
   let w = t.log.find(x => x.week === wk);
   if (!w) { w = { week: wk, approached: 0, agreed: 0, screened: 0, failed: 0, enrolled: 0, withdrew: 0 }; t.log.push(w); }
   w[field] = Math.max(0, (w[field] || 0) + by);
-  if (field === 'screened' && w.agreed != null && w.agreed < w.screened) w.agreed = w.screened;
+  // A screen can follow an agreement logged in an earlier week.
   if (reason) { w.reasons = w.reasons || {}; w.reasons[reason] = Math.max(0, (w.reasons[reason] || 0) + by); }
 }
 function reasonKeys(t) { return t.criteria && t.criteria.length ? t.criteria.filter(c => !c.off).map(c => c.text.length > 70 ? c.text.slice(0, 68) + '…' : c.text).concat(['Other']) : [...new Set(Object.values(GUIDE.kindLabels))]; }
@@ -1298,7 +1262,7 @@ function pipeline(t) {
   };
   const chip = id => h('button', { class: 'pchip', onclick: () => open(id), title: by[id] ? `${by[id].age} ${by[id].sex}` : '' }, by[id] ? by[id].name : id);
   return h('div', { class: 'card', style: { marginTop: '18px' } }, h('div', { class: 'row' }, h('h2', { style: { flex: 1 } }, `Candidate follow-through: ${t.name}`), h('span', { class: 'faint' }, `from the ${pool.name.toLowerCase()}`)),
-    h('div', { class: 'hint', style: { marginBottom: '10px' } }, 'The people from your list who could fit, likeliest first. Click a name to move them along; each step goes into this week\'s log. Names stay on this computer.'),
+    h('div', { class: 'hint', style: { marginBottom: '10px' } }, 'The people from your list who could fit, most complete first. Click a name to move them along; each step goes into this week\'s log. Names stay on this computer.'),
     h('div', { class: 'pipe' }, STAGES.map(([k, l]) => h('div', { class: 'pcol' }, h('div', { class: 'ph' }, h('b', {}, cols[k].length), ' ', l), cols[k].slice(0, k === 'ask' ? 10 : 30).map(chip), k === 'ask' && cols[k].length > 10 ? h('div', { class: 'faint', style: { fontSize: '11px' } }, `+ ${cols[k].length - 10} more`) : null))),
     h('div', { class: 'row', style: { marginTop: '8px', gap: '14px', fontSize: '12.5px', color: 'var(--ink2)' } }, `Not going ahead: ${ended.declined.length} said no, ${ended.failed.length} did not qualify, ${ended.withdrew.length} withdrew.`,
       ended.failed.length ? h('span', { class: 'faint' }, Object.entries(ended.failed.reduce((m, id) => { const r = fl[id].reason || 'Other'; m[r] = (m[r] || 0) + 1; return m; }, {})).map(([k, n]) => `${k} ${n}`).join(' · ')) : null));
@@ -1547,7 +1511,7 @@ function parseCriteria(text, old = [], condition = '') {          // one rule pe
     if (/^(key\s+)?exclusion( criteria)?:?$/i.test(line)) { excl = true; continue; }
     const t = line.replace(/^([-*•·]|\(?\d+[.)]|\(?[a-z][.)])\s*/i, '').trim();
     if (t.length < 4) continue;
-    const prev = old.find(c => c.text === t);
+    const prev = old.find(c => c.text === t && !!c.excl===excl);
     const cond = condition && t.toLowerCase().includes(condition.toLowerCase().replace(/s$/, ''));
     const o = prev ? { ...prev } : { text: t, kind: cond && !excl ? 'diagnosis' : guessKind(t) };
     if (excl) o.excl = true; else delete o.excl;                  // the heading it sits under decides
@@ -1622,8 +1586,16 @@ function requestForm() {
     d.criteria = parseCriteria(D0.crit, Object.values(known), d.condition);
     d.sponsor = String(d.sponsor || '').trim() || 'Unnamed sponsor';
     d.title = d.title || d.name;
-    if (orig) Object.assign(orig, d); else { d.id = 'r' + Date.now().toString(36); S.site.requests.unshift(d); }
-    S.request = orig ? orig.id : d.id; S.editReq = null; S.draft = null; save(); render(); toast(orig ? 'Request updated' : 'Request added');
+    if (orig?.decision) return alert('Reopen the recorded reply first. Accepted requests are locked.');
+    if (D0.pasted.trim() && d.readSource!==D0.pasted) return toast('Read the changed source before saving');
+    if (D0.pasted.trim()) d.sourceText=D0.pasted;
+    delete d.readSource;
+    if(orig){delete orig.evidenceReview;delete orig.calendar;}
+    delete d.calendar;
+    delete d.evidenceReview;
+    delete d.replyDraft;
+    if (orig) {delete orig.replyDraft; Object.assign(orig, d);} else { d.id = 'r' + Date.now().toString(36); S.site.requests.unshift(d); }
+    S.request = orig ? orig.id : d.id; S.editReq = null; S.draft = null; save(); go(7); toast(orig ? 'Request updated' : 'Request added');
   };
   refresh();
   const sec = (title, hint, ...kids) => h('div', { class: 'card', style: { marginBottom: '14px' } }, h('h2', {}, title), hint ? h('div', { class: 'hint', style: { margin: '2px 0 10px' } }, hint) : null, ...kids);
@@ -1647,7 +1619,7 @@ function requestForm() {
         sec('Eligibility criteria', 'Paste them as they are: one per line. Lines after a heading "Exclusion" count as exclusions; bullets and numbering are ignored.',
           h('textarea', { rows: 12, style: { width: '100%' }, placeholder: 'Inclusion\n1. Age 18 or older\n2. ...\n\nExclusion\n1. ...', oninput: e => { D0.crit = e.target.value; refresh(); } }, D0.crit)),
         h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } },
-          orig ? h('button', { class: 'btn ghost', style: { marginRight: 'auto', color: 'var(--bad)' }, onclick: () => { if (!confirm(`Remove ${orig.name}?`)) return; S.site.requests = S.site.requests.filter(x => x !== orig); S.editReq = null; S.draft = null; S.request = null; save(); render(); toast('Request removed'); } }, 'Remove this request') : null,
+          orig ? h('button', { class: 'btn ghost', style: { marginRight: 'auto', color: 'var(--bad)' }, onclick: () => { if(orig.decision)return alert('Recorded requests are locked.'); if (!confirm(`Remove ${orig.name}?`)) return; S.site.requests = S.site.requests.filter(x => x !== orig); S.editReq = null; S.draft = null; S.request = null; save(); render(); toast('Request removed'); } }, 'Remove this request') : null,
           h('button', { class: 'btn ghost', onclick: () => { S.editReq = null; S.draft = null; render(); } }, 'Cancel'), h('button', { class: 'btn primary', onclick: submit }, orig ? 'Save changes' : 'Add request'))),
       preview));
 }
@@ -1666,6 +1638,7 @@ function pasteCard(D0, conds, d, rf, known) {    // paste or drop a questionnair
     if (!D0.pasted.trim()) return toast('Paste some text first');
     let res;
     try { res = await api('/api/read', { text: D0.pasted }); } catch (e) { return toast('Could not read it: ' + e.message); }
+    d.fieldEvidence=res.fields; d.readSource=D0.pasted;
     for (const [k, x] of Object.entries(res.fields)) { d[k] = x.value; rf[k] = x.from; }
     const low = D0.pasted.toLowerCase();
     let best = null, bn = 0;
@@ -1675,7 +1648,7 @@ function pasteCard(D0, conds, d, rf, known) {    // paste or drop a questionnair
     for (const [c, rx] of Object.entries(NEED_WORDS)) if (rx.test(D0.pasted) && !d.needs.certs.includes(c)) { d.needs.certs.push(c); D0.needsRead.push(c); }
     for (const [c, rx] of Object.entries(FAC_WORDS)) if (rx.test(D0.pasted) && !d.needs.facilities.includes(c)) { d.needs.facilities.push(c); D0.needsRead.push(c); }
     if (res.criteria.length) {
-      for (const c of res.criteria) known[c.text] = { text: c.text, kind: c.kind, limits: c.limits, vague: c.vague, read: true, checked: false, ...(c.excl ? { excl: true } : {}) };
+      for (const c of res.criteria) known[c.text] = { text: c.text, kind: c.kind, checks:c.checks, flags:c.flags, limits: c.limits, vague: c.vague, read: true, checked: false, ...(c.excl ? { excl: true } : {}) };
       D0.crit = critText(res.criteria);
     }
     D0.lastRead = { fields: Object.keys(res.fields).length + (best ? 1 : 0), rules: res.criteria.length, section: res.section };
@@ -1717,17 +1690,24 @@ function shell() {
   $('site-btn').replaceChildren(h('span', {}, s.name), h('span', { class: 'k' }, '· ' + s.kind), h('span', { class: 'faint' }, '▾'));
   $('site-btn').onclick = siteSwitcher;
   $('reset').onclick = resetSite;
+  $('backup').onclick = async () => {
+    await pending;
+    if (failed) return;
+    try {alert('Local backup saved at ' + (await api('/api/backup',{})).file)} catch(e){alert(e.message)}
+  };
   $('about').onclick = aboutNumbers;
   $('reset').textContent = s.id.startsWith('own-') ? 'Delete site' : 'Reset site';
   $('today').replaceChildren('Today ', h('b', {}, fmt(s.today)));
 }
 async function loadSite(id) {
+  await pending; if (failed) return;
   S.site = await api('/api/site/' + id);
-  S.trial = null; S.request = null; S.editReq = null; S.draft = null; S.stop = S.site.setup_done === false ? -1 : 0;
+  S.planN = {}; S.tryLever = null; S.trial = null; S.request = null; S.editReq = null; S.draft = null; S.stop = S.site.setup_done === false ? -1 : 6;
   localStorage.setItem('throughline.site', id);
   shell(); road(); render();
 }
 async function resetSite() {
+  await pending; if (failed) return;
   if (S.site.id.startsWith('own-')) {
     if (!confirm(`Delete ${S.site.name}? It was made on this computer and cannot be brought back.`)) return;
     await api('/api/reset/' + S.site.id, {}); S.scenarios = await api('/api/scenarios'); await loadSite(S.scenarios[0].id); return toast('Site deleted');
